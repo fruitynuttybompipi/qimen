@@ -2404,7 +2404,6 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         mind: {
           label: "Mindfulness",
           door: "休",
-          extra: [["生", "vitality"]],
           selfW: 2,
           soft: 1,
           noun: "your inner state",
@@ -2418,6 +2417,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           relV: "buy it",
           relNo: "it would work against you rather than serve you",
           stem: ["戊", "your money"],
+          deal: 1,
           buy: 1,
           noun: "this purchase",
           area: "value, money and the deal",
@@ -2758,8 +2758,9 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           selfP = hp(ds),
           doorP = +Object.keys(P).find((p) => p != 5 && P[p].gate[0] === T.door);
         const keys = [
-          [doorP, "topic", 3],
-          [matterP, "matter", 1.5],
+          // The topic palace outweighs the two palaces every topic shares (matter, you), so topics differ.
+          [doorP, "topic", 5],
+          [matterP, "matter", 1],
           [selfP, "you", T.selfW || 1],
         ]
           .concat(
@@ -2770,6 +2771,11 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             ]),
           )
           .concat(T.stem ? [[hp(T.stem[0]), T.stem[1], 1.5]] : [])
+          .concat(
+            T.deal
+              ? [[+Object.keys(P).find((p) => p != 5 && DK[P[p].deity] === "合"), "the deal", 1.5]]
+              : [],
+          )
           .concat(
             T.boss
               ? [[+Object.keys(P).find((p) => p != 5 && DK[P[p].deity] === "符"), "boss", 1.5]]
@@ -2827,7 +2833,9 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           }
         }
         const avg = sum / w;
-        const fy = keys.some(([p]) => /Fu Yin|Fan Yin/.test(P[p].tags.join()));
+        // Wait only when the topic's own door is in Fu Yin / Fan Yin. Star Fu Yin and marks on the shared
+        // matter/you palaces are already counted in score(); forcing Wait for them made every topic say Wait.
+        const fy = /Door F[ua]n? Yin|Door Fu Yin|Door Fan Yin/.test(P[doorP].tags.join());
         let v = avg >= 3.5 ? "Favorable" : avg >= -0.5 ? "Mixed" : "Unfavorable";
         const FYC = fuYinChart(P);
         if ((fy && v !== "Unfavorable") || FYC) v = "Wait";
@@ -3283,7 +3291,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 00:07 03/11/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 10:41 20/11/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
