@@ -1679,7 +1679,55 @@
         font-size: 12.5px;
         color: var(--mut);
       }
-    </style>
+    
+/* reading log */
+.lg-s {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 14px;
+}
+.lg-s div {
+  flex: 1 1 30%;
+  min-width: 96px;
+  padding: 8px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+}
+.lg-s b {
+  display: block;
+  font: 400 24px/1.1 var(--disp);
+}
+.lg-s span,
+.lg-h span,
+.lg-q {
+  font-size: 13px;
+  color: var(--mut);
+}
+.lg-e {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.lg-h {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.lg-h b {
+  font: 600 14px/1 var(--lab);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.lg-v {
+  margin: 4px 0 2px;
+  font-size: 15px;
+}
+.lg-r button {
+  min-height: 40px;
+  font-size: 14px;
+}
+</style>
   </head>
   <body>
     <div class="app">
@@ -2258,6 +2306,15 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>',
         );
         out.appendChild(lim);
+        if (o.verdict) {
+          const sv = h("button", "btn g wide", "Save to my log");
+          sv.onclick = () => {
+            logReading(o, o.q || (o.key && (TQ.find((x) => x[0] === o.key) || [])[2]));
+            sv.textContent = "Saved. Tick the result later in Settings > My reading log";
+            sv.disabled = true;
+          };
+          out.appendChild(sv);
+        }
         if (MODE === "beginner" && o.why && o.why.length) {
           const b = h("button", "btn g wide", "Show me how");
           b.onclick = () => startWalk(o.why.slice(0, o.max || 3));
@@ -2385,85 +2442,81 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         DD = { 符: 2, 合: 2, 天: 2, 地: 2, 阴: 1, 蛇: -2, 玄: -2, 陈: -2, 雀: -1, 虎: -2 },
         // Heaven-plate stems (the people realm): Geng is the enemy of Jia; Yi, Bing, Ding, Wu help.
         ST = { 甲: 1, 乙: 1, 丙: 1, 丁: 1, 戊: 1, 己: -1, 庚: -2, 辛: -1, 壬: -1, 癸: -1 };
-      // Topics. door = main door read; extra = further doors; selfW = weight of your own palace;
-      // soft = gentle wording (wellbeing).
+      // Topics, following the course method: you (day stem), the outcome (hour stem) and the topic's
+      // focus palace, which gives the details. focus/side = [kind, value, name]; kind is door, deity,
+      // star or stem. soft = gentle wording (wellbeing). work = your current job; career = a new one.
       const TOP = {
         work: {
           label: "Work",
-          door: "开",
-          relDoor: 1,
-          boss: 1,
-          env: 1,
-          extra: [
-            ["生", "progress"],
-            ["景", "feedback"],
+          focus: ["deity", "符", "your boss (the Chief)"],
+          side: [
+            ["star", "芮", "office politics (the Rui star)"],
+            ["stem", "己", "a hidden troublemaker (Ji)"],
+            ["stem", "辛", "a troublemaker (Xin)"],
           ],
+          politics: 1,
           noun: "your work situation",
-          area: "work, progress and feedback",
+          area: "your current job, your boss and the people around you",
         },
         mind: {
           label: "Mindfulness",
-          door: "休",
-          selfW: 2,
+          focus: ["door", "休", "calm and recovery (the Rest door)"],
+          side: [["deity", "阴", "your inner world (the Moon)"]],
           soft: 1,
           noun: "your inner state",
           area: "calm, rest and recovery",
         },
         buy: {
           label: "Buying",
-          door: "生",
-          relDoor: 1,
-          relN: "the item",
-          relV: "buy it",
-          relNo: "it would work against you rather than serve you",
-          stem: ["戊", "your money"],
-          deal: 1,
+          focus: ["door", "生", "the value (the Life door)"],
+          side: [
+            ["stem", "戊", "your money (Wu)"],
+            ["deity", "合", "the deal (Six Harmony)"],
+          ],
+          getBy: 0,
+          worthBy: [1],
           buy: 1,
           noun: "this purchase",
           area: "value, money and the deal",
         },
         career: {
           label: "Career",
-          door: "开",
-          relDoor: 1,
-          boss: 1,
-          env: 1,
+          focus: ["door", "开", "the job (the Open door)"],
+          side: [["deity", "符", "your boss (the Chief)"]],
+          open: 1,
           noun: "your career move",
-          area: "career, opportunity and authority",
+          area: "the new job or role",
         },
         money: {
           label: "Money",
-          door: "生",
-          relDoor: 1,
-          relN: "the money",
-          stem: ["戊", "capital"],
+          focus: ["door", "生", "the profit (the Life door)"],
+          side: [["stem", "戊", "your capital and cash (Wu)"]],
           noun: "this money matter",
-          area: "income, growth and wealth",
+          area: "profit, income and capital",
         },
         love: {
           label: "Relationships",
-          door: "休",
-          relDoor: 1,
-          relN: "the relationship",
-          relV: "make it work",
+          focus: ["deity", "合", "the relationship (Six Harmony)"],
+          partner: 1,
           noun: "this relationship",
-          area: "relationships, calm and support",
+          area: "the bond between you",
         },
         travel: {
           label: "Travel",
-          door: "开",
-          relDoor: 1,
-          relN: "the trip",
-          relV: "go ahead with it",
+          focus: ["door", "开", "the journey (the Open door)"],
+          side: [["tag", "horse", "movement (the horse)"]],
+          worthBy: [0],
+          travel: 1,
           noun: "this trip",
-          area: "journeys and new openings",
+          area: "the journey and where it leads",
         },
         health: {
           label: "Health",
-          door: "生",
+          focus: ["star", "心", "the treatment (the Heart star)"],
+          side: [["star", "芮", "the illness (the Rui star)"]],
           med: 1,
           noun: "this health matter",
-          area: "vitality and recovery",
+          area: "treatment and recovery",
         },
       };
       const skey = (o) => (o.star === "禽芮" ? "禽芮" : o.star.slice(-1));
@@ -2740,137 +2793,146 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         R.summary =
           "This reads your own palace" +
           (k ? " (Palace " + k[0] + ")" : "") +
-          " together with the Rest door (calm and recovery) and the Life door (energy and growth).";
-
-        R.caution =
-          "This is a reflective reading, not a diagnosis or a mental health assessment. If you feel unsafe, hopeless or in crisis, please contact a local crisis line, emergency services or someone you trust right away. A doctor or counsellor can also help.";
+          " together with the Rest door (calm and recovery) and the Moon (your inner world). " +
+          R.summary.replace("Can you get it?", "Will calm come easily?").replace("Is it worth it?", "Is support there?");
+        // R.caution keeps the main block; the standing footer covers the not-a-diagnosis note.
         return R;
       }
-      // Rule-based reading for a topic: weighs the topic's door palaces, the matter palace and your
-      // own palace, then returns {verdict, headline, summary, why, actions, timing, caution, reasoning}.
+      // ══ Reading method (from the course notes) ══
+      // 1. You = the palace of the day stem (or the birth-year stem when reading for someone else).
+      // 2. The outcome = the palace of the hour stem.  3. The topic's focus palace gives the details.
+      // 4. Each palace is rated by its supportive (heavy ink) and difficult (light grey) characters.
+      // 5. How the outcome and focus palaces relate to yours decides whether you can get it;
+      //    their own rating decides whether it is worth having.
+      // 6. Geng marks the main block; the palace that feeds yours shows where help comes from.
+      const redOf = (p) => {
+        const o = P[p];
+        if (!o) return 0;
+        return [sp2(o.tian).m, skey(o) === "禽芮" ? "芮" : skey(o), o.gate && o.gate[0], DK[o.deity]].reduce(
+          (n, z) => n + (z && QG.includes(z) ? 1 : z && QD.includes(z) ? -1 : 0),
+          0,
+        );
+      };
+      // How palace x relates to your palace a: with (same palace), same (element), feeds (x feeds you),
+      // presses (x controls you), drains (you feed x), control (you control x).
+      const relOf = (x, a) => {
+        if (!x || !a) return "";
+        if (x === a) return "with";
+        const ex = PE[x],
+          ea = PE[a];
+        return ex === ea
+          ? "same"
+          : GEN[ex] === ea
+            ? "feeds"
+            : BEATS[ex] === ea
+              ? "presses"
+              : GEN[ea] === ex
+                ? "drains"
+                : "control";
+      };
+      const relScore = (r, qa, qx) =>
+        ({ with: 2, same: 2, feeds: 2, control: qa > qx ? 1 : -1, drains: -1, presses: -2 })[r] || 0;
+      const relSay = (r, N, qa, qx, worth) => {
+        const t = ({
+          with: `${N} sits in your own palace: you may already have it in hand.`,
+          same: `${N} shares your element: it is within reach, perhaps already yours.`,
+          feeds: `${N} feeds your palace: you can get it.`,
+          control: `Your palace presses on ${N}: you can get it, but at a cost in money, effort or favours${qa > qx ? "; your palace is the stronger, so it is likely" : "; its palace is stronger than yours, so it may slip away"}.`,
+          drains: `Your palace feeds ${N}: it will drain your time and energy${worth >= 1 ? ", but it looks worth it" : ", and it does not look worth it"}.`,
+          presses: `${N} presses on your palace: you are unlikely to get it as things stand.`,
+        })[r] || "";
+        return t && t[0].toUpperCase() + t.slice(1);
+      };
+      const findP = (kind, v) =>
+        kind === "stem"
+          ? hp(v)
+          : kind === "tag"
+            ? [1, 2, 3, 4, 6, 7, 8, 9].find((p) => P[p].tags.join("|").includes(v)) || 0
+            : +Object.keys(P).find(
+              (p) =>
+                p != 5 &&
+                (kind === "door"
+                  ? P[p].gate && P[p].gate[0] === v
+                  : kind === "deity"
+                    ? DK[P[p].deity] === v
+                    : v === "芮"
+                      ? /芮/.test(skey(P[p]))
+                      : skey(P[p]) === v),
+            ) || 0;
+      const capWord = (q) =>
+        q >= 2 ? "well placed and capable" : q >= 0 ? "fairly placed" : "not fully ready yet";
+      const worthWord = (q) =>
+        q >= 2 ? "looks good" : q >= 1 ? "looks decent" : q >= -1 ? "looks mixed" : "looks poor";
+      // What the deity sitting with Geng says about the kind of block.
+      const BLOCK = {
+        地: "a money problem",
+        合: "a relationship problem",
+        虎: "trouble getting things done",
+        玄: "a hidden loss or dishonest dealing",
+        天: "a leadership problem or overreaching",
+        蛇: "outside circumstances you cannot control",
+        阴: "an emotional problem",
+        符: "a flaw in the plan itself",
+        雀: "arguments, gossip or paperwork",
+        陈: "being stuck in the past",
+      };
+      const blockSay = {
+        with: "it sits with you, so part of the cause is your own approach",
+        same: "it shares your element, so your own habits keep it going",
+        drains: "your palace feeds it, so your own choices are driving it",
+        presses: "it presses on your palace, so it is what stands between you and the result",
+        feeds: "it feeds your palace, so it affects you but you can absorb it",
+        control: "your palace controls it, so you can manage it with effort",
+      };
+      // Partner stem by the asker's gender (the classical pairing: Geng for a husband, Yi for a wife).
+      let ASEX = "";
+      // Rule-based reading for a topic. Returns {verdict, label, headline, summary, why, actions,
+      // timing, caution, reasoning, lean}.
       function read(key) {
         const T = TOP[key],
           i = chart.info,
           z = i.siZhu,
           hs = z.time[0],
           ds = ASKY ? yearStem(ASKY) : z.day[0];
-        const matterP = hp(hs === "甲" ? i.xunshou.slice(-1) : hs),
-          selfP = hp(ds),
-          doorP = +Object.keys(P).find((p) => p != 5 && P[p].gate[0] === T.door);
-        const keys = [
-          // The topic palace outweighs the two palaces every topic shares (matter, you), so topics differ.
-          [doorP, "topic", 5],
-          [matterP, "matter", 1],
-          [selfP, "you", T.selfW || 1],
-        ]
-          .concat(
-            (T.extra || []).map(([g, r]) => [
-              +Object.keys(P).find((p) => p != 5 && P[p].gate[0] === g),
-              r,
-              1.5,
-            ]),
-          )
-          .concat(T.stem ? [[hp(T.stem[0]), T.stem[1], 1.5]] : [])
-          .concat(
-            T.deal
-              ? [[+Object.keys(P).find((p) => p != 5 && DK[P[p].deity] === "合"), "the deal", 1.5]]
-              : [],
-          )
-          .concat(
-            T.boss
-              ? [[+Object.keys(P).find((p) => p != 5 && DK[P[p].deity] === "符"), "boss", 1.5]]
-              : [],
-          )
-          .concat(
-            T.med
-              ? [
-                  [+Object.keys(P).find((p) => p != 5 && /芮/.test(skey(P[p]))), "illness", 1],
-                  [+Object.keys(P).find((p) => p != 5 && skey(P[p]) === "心"), "treatment", 1],
-                ]
-              : [],
-          )
-          .filter((x) => x[0] && x[0] != 5);
-        let sum = 0,
-          w = 0;
-        keys.forEach(([p, , wt]) => {
-          sum += score(p) * wt;
-          w += wt;
+        const O = hp(hs === "甲" ? i.xunshou.slice(-1) : hs),
+          A = hp(ds === "甲" ? { 子: "戊", 戌: "己", 申: "庚", 午: "辛", 辰: "壬", 寅: "癸" }[z.day[1]] : ds),
+          F = findP(T.focus[0], T.focus[1]),
+          FN = T.focus[2];
+        const side = (T.side || []).slice();
+        if (T.partner && ASEX)
+          side.push(
+            ASEX === "f" ? ["stem", "庚", "your partner (Geng)"] : ["stem", "乙", "your partner (Yi)"],
+          );
+        const SP = side.map(([k, v, n]) => [findP(k, v), n]),
+          S = [];
+        SP.forEach(([p, n]) => {
+          if (!p) return;
+          const e = S.find((x) => x[0] === p);
+          e ? (e[1] += " and " + n) : S.push([p, n]);
         });
-        // Asker (day stem) against the target palace. For job and work questions the target is the
-        // Open door (the job itself); otherwise it is the hour stem (the outcome).
-        const relP = T.relDoor ? doorP : matterP,
-          N = T.relDoor ? T.relN || "the job" : "the outcome",
-          V = T.relV || "get it";
-        let relTxt = "";
-        if (!T.soft && relP && selfP && relP != 5 && selfP != 5) {
-          const a = PE[selfP],
-            b = PE[relP];
-          let R = null;
-          if (relP === selfP)
-            R = [3, `You and ${N} share a palace: you may already have what you are asking for.`];
-          else if (a === b) R = [3, `You and ${N} share an element: the result is within reach.`];
-          else if (GEN[b] === a)
-            R = [4, `${N[0].toUpperCase() + N.slice(1)} feeds you: you can ${V}.`];
-          else if (BEATS[b] === a)
-            R = [
-              -4,
-              `${N[0].toUpperCase() + N.slice(1)} presses on you: ${T.relNo || "you cannot " + V}.`,
-            ];
-          else if (GEN[a] === b)
-            R = [
-              -1,
-              `You feed ${N}: very hard, and it will cost you a lot of effort. Worth it only if its palace looks good.`,
-            ];
-          else if (BEATS[a] === b)
-            R = [
-              score(selfP) > score(relP) ? 1 : -1,
-              `You press on ${N}: you can ${V}, but only by giving something up, such as effort. That is more likely when your own palace is stronger than its palace.`,
-            ];
-          if (R) {
-            sum += R[0] * 1.5;
-            w += 1.5;
-            relTxt = " " + R[1];
-          }
-        }
-        const avg = sum / w;
-        // Wait only when the topic's own door is in Fu Yin / Fan Yin. Star Fu Yin and marks on the shared
-        // matter/you palaces are already counted in score(); forcing Wait for them made every topic say Wait.
-        const fy = /Door F[ua]n? Yin|Door Fu Yin|Door Fan Yin/.test(P[doorP].tags.join());
-        let v = avg >= 3.5 ? "Favorable" : avg >= -0.5 ? "Mixed" : "Unfavorable";
-        const FYC = fuYinChart(P);
-        if ((fy && v !== "Unfavorable") || FYC) v = "Wait";
-        const head = FYC
-          ? "This is a Fu Yin chart, so it cannot be read."
-          : {
-              Favorable: `Conditions look supportive for ${T.noun}.`,
-              Mixed: `Mixed signals for ${T.noun}; progress is possible with care.`,
-              Wait: `Things look stuck for ${T.noun}; hold off for now.`,
-              Unfavorable: `Conditions are against ${T.noun} right now.`,
-            }[v];
-        const tg = P[doorP].gate[0];
-        let sumTxt = `The ${EN[P[doorP].gate]} door, which governs ${T.area}, sits in Palace ${doorP} with ${qual(score(doorP))} support.`;
-        if (T.door === "开") sumTxt += " " + OPENPOS[PAL[doorP][1]];
-        if (T.env) {
-          const nw = ENV[skey(P[doorP])],
-            cu = P[6] && ENV[skey(P[6])];
-          if (nw)
-            sumTxt +=
-              ` The new setting feels ${nw}` + (cu ? `; your current one feels ${cu}.` : ".");
-        }
-        if (T.boss) {
-          const bp = +Object.keys(P).find((p) => p != 5 && DK[P[p].deity] === "符");
-          if (bp && bp === selfP)
-            sumTxt +=
-              " Your boss or superior (the Chief) is in your own palace, so they are likely to back you.";
-        }
-        if (ASKY) sumTxt += ` Read for someone born in ${ASKY} (stem ${yearStem(ASKY)}).`;
+        const qA = redOf(A),
+          qO = redOf(O),
+          qF = redOf(F),
+          tg = (p) => (p && P[p] ? P[p].tags.join("|") : "");
+        // Can you get it? The outcome counts fully, the focus palace half.
+        // Buying: the half-weight term asks whether you can afford it (Wu), not the Life door.
+        const GP = T.getBy !== undefined ? SP[T.getBy][0] : F,
+          rO = relOf(O, A),
+          rF = relOf(F, A),
+          wx = (T.worthBy || []).map((k) => SP[k][0]).filter(Boolean);
+        let worth = (qO + 2 * qF + wx.reduce((n, p) => n + redOf(p), 0)) / (3 + wx.length);
+        if (!F) worth = qO;
+        // The outcome and the topic's own palace count equally, so each topic gets its own answer.
+        const get = GP
+          ? (relScore(rO, qA, qO) + relScore(relOf(GP, A), qA, redOf(GP))) / 2
+          : relScore(rO, qA, qO);
+        // Buying: signs of an impulse buy or of waste lower the value before the verdict.
+        const why1 = [],
+          why2 = [];
         if (T.buy) {
-          // Buying: the Life door palace is the item, Wu is your money, the day stem is you.
-          const ip = P[doorP],
-            sp = selfP && selfP != 5 ? P[selfP] : null,
-            wp = hp("戊"),
-            why1 = [],
-            why2 = [];
+          const ip = F && P[F],
+            sp = A && P[A],
+            wp = hp("戊");
           [ip, sp].forEach((o) => {
             if (!o) return;
             const d = DK[o.deity];
@@ -2880,20 +2942,101 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             if (skey(o) === "英") why1.push("the Ying star brings excitement that fades");
             if (/horse/.test(o.tags.join("|"))) why1.push("the horse adds a rush");
           });
-          if (/void/.test(ip.tags.join("|")))
-            why2.push("the item's palace is empty, so it may go unused");
-          if (DK[ip.deity] === "玄") why2.push("the Black Tortoise warns of hidden loss");
-          if (/^(芮|禽芮|蓬)$/.test(skey(ip)))
+          if (ip && /void/.test(ip.tags.join("|"))) why2.push("the value palace is empty, so it may go unused");
+          if (ip && DK[ip.deity] === "玄") why2.push("the Black Tortoise warns of hidden loss");
+          if (ip && /^(芮|禽芮|蓬)$/.test(skey(ip)))
             why2.push(`the ${EN[ip.star] || ip.star} star points to wear and trouble`);
-          if (wp && score(wp) <= -2)
-            why2.push("your money palace is weak, so it may strain your budget");
-          // One sign alone is common, so impulse and waste need two signs (or a void or Tortoise item palace).
+          if (wp && redOf(wp) <= -2) why2.push("your money palace is weak, so it may strain your budget");
+          if (why1.length >= 2) worth -= 0.5;
+          if (why2.length >= 2) worth -= 1;
+        }
+        const voidO = /void/.test(tg(O)),
+          voidF = /void/.test(tg(F)),
+          FYC = fuYinChart(P);
+        let v, lean = "";
+        if (FYC) v = "Wait";
+        // Void = not available yet: a good result has to wait; a poor one is only weakened further.
+        else if (get >= 0.5 && worth >= 0.5) v = voidF || voidO ? "Wait" : "Favorable";
+        else if (get >= 0.5) (v = "Mixed"), (lean = "poor");
+        else if (worth >= 0.5) (v = "Mixed"), (lean = "good");
+        else v = "Unfavorable";
+        const label = {
+          Favorable: "Good",
+          Wait: "Not yet",
+          Unfavorable: "Avoid",
+          Mixed: lean === "good" ? "Mixed, leaning good" : "Mixed, leaning poor",
+        }[v];
+        const head = FYC
+          ? "This is a Fu Yin chart, so it cannot be read."
+          : {
+              Favorable: `Yes: ${T.noun} is within reach and looks worth having.`,
+              Wait: `Good, but not ready yet: ${voidF ? FN : "the outcome"} is empty for now.`,
+              Unfavorable: `Not now: ${T.noun} looks hard to get and not worth forcing.`,
+              Mixed:
+                lean === "good"
+                  ? `Worth having, but hard to reach: ${T.noun} will take real effort.`
+                  : `Within reach, but ${T.noun} may not be worth much as it stands.`,
+            }[v];
+        // Summary: the two course questions, then the topic's own details.
+        let sumTxt =
+          `Can you get it? ${get >= 0.5 ? "Yes, the palaces support it" : get > -1 ? "Only with effort" : "Unlikely as things stand"}. ` +
+          `Is it worth it? The outcome ${worthWord(qO)}${F ? ` and ${FN} ${worthWord(qF)}` : ""}. ` +
+          `You are ${capWord(qA)}.`;
+        if (voidF || voidO)
+          sumTxt += ` ${voidF ? FN[0].toUpperCase() + FN.slice(1) : "The outcome"} is void: not available yet. Timing below says when it is likely to open.`;
+        if (/void/.test(tg(A)))
+          sumTxt += " Your own palace is void: part of you may already have moved on.";
+        if (T.open && F) sumTxt += " " + OPENPOS[PAL[F][1]];
+        if (T.open || key === "work") {
+          const nw = F && ENV[skey(P[F])],
+            cu = P[6] && ENV[skey(P[6])];
+          if (T.open && nw)
+            sumTxt += ` The new setting feels ${nw}` + (cu ? `; your current one feels ${cu}.` : ".");
+          if (key === "work" && cu) sumTxt += ` Your current workplace feels ${cu}.`;
+        }
+        const boss = findP("deity", "符");
+        if ((key === "work" || T.open) && boss && A) {
+          const rb = relOf(boss, A);
+          sumTxt +=
+            rb === "with" || rb === "same" || rb === "feeds"
+              ? " Your boss (the Chief) is on your side."
+              : rb === "presses"
+                ? " Your boss (the Chief) puts pressure on you."
+                : " Your boss (the Chief) is neutral; you will need to win them over.";
+        }
+        if (T.politics) {
+          const gp = findP("star", "芮");
+          if (gp && A) {
+            const r = relOf(gp, A);
+            sumTxt +=
+              /void/.test(tg(gp))
+                ? " Office politics are empty for now: not a real factor."
+                : r === "presses"
+                  ? " Office politics (the Rui star) press on you and cause stress."
+                  : r === "control" || r === "with"
+                    ? " You hold the upper hand over office politics, or stir them yourself."
+                    : " Office politics do not press on you much.";
+          }
+        }
+        if (T.travel) {
+          const hz = [1, 2, 3, 4, 6, 7, 8, 9].find((p) => /horse/.test(tg(p)));
+          if (O) sumTxt += ` The outcome points ${DN[PAL[O][1]].toLowerCase()}.`;
+          if (hz) sumTxt += ` Movement (the horse) sits in Palace ${hz}: once plans start they can move fast.`;
+          if (F && DK[P[F].deity] === "天") sumTxt += " Nine Heaven with the journey favours going far.";
+        }
+        if (T.partner && !ASEX)
+          sumTxt += " Set the asker's gender in Settings to read the partner as well.";
+        if (ASKY) sumTxt += ` Read for someone born in ${ASKY} (stem ${yearStem(ASKY)}).`;
+        if (T.buy) {
+          // Buying: the Life door is the value, Wu is your money, the day stem is you.
+          const ip = F && P[F];
+          // One sign alone is common, so impulse and waste need two signs (or a void or Tortoise palace).
           const u = (a) => [...new Set(a)].slice(0, 2).join(" and ");
           sumTxt +=
             "\n\nShould you buy? " +
             {
               Favorable: "Yes, it looks like good value.",
-              Mixed: "Maybe, but only if it is something you planned for.",
+              Mixed: lean === "good" ? "Probably, if you can afford the effort." : "Maybe, but only if it is something you planned for.",
               Wait: "Not yet.",
               Unfavorable: "Better not, for now.",
             }[v] +
@@ -2902,107 +3045,118 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
               ? `this has the marks of an impulse buy (${u(why1)}), so sleep on it for a day.`
               : "it does not look like an impulse buy.") +
             " Waste check: " +
-            (why2.length >= 2 || /void/.test(ip.tags.join("|")) || DK[ip.deity] === "玄"
+            (why2.length >= 2 || (ip && (/void/.test(ip.tags.join("|")) || DK[ip.deity] === "玄"))
               ? `there is a risk it ends up wasted (${u(why2)}).`
               : "it looks likely to be used and to hold its value.") +
             " Better deal? " +
             (v === "Favorable"
               ? "No need to wait; this looks fair."
-              : /void/.test(ip.tags.join("|"))
+              : ip && /void/.test(ip.tags.join("|"))
                 ? "Waiting looks wiser; a better deal is likely once the empty palace fills (see Timing)."
                 : "Waiting a little may help; Timing shows the next good slot.");
         }
         if (T.med) {
-          const sp = selfP && P[selfP],
-            ill = keys.find((x) => x[1] === "illness");
-          if (sp && (DK[sp.deity] === "符" || sp.gate[0] === "生"))
-            sumTxt += " The Chief or the Life door is with the asker, so life is not at risk.";
-          if (ill && /^(E|SE)$/.test(PAL[ill[0]][1]))
-            sumTxt +=
-              " The illness star sits in the east or south-east, which points to a condition that can be cured.";
+          const sp = A && P[A],
+            ill = findP("star", "芮");
+          if (sp && (DK[sp.deity] === "符" || (sp.gate && sp.gate[0] === "生")))
+            sumTxt += " The Chief or the Life door is with you, so life is not at risk.";
+          if (ill && /^(E|SE)$/.test(PAL[ill][1]))
+            sumTxt += " The illness star sits in the east or south-east: a condition that can be cured.";
+          if (findP("door", "开") === F)
+            sumTxt += " The Open door is with the treatment: a procedure may be part of it.";
         }
-        const why = [],
-          seen = new Set();
-        keys.forEach(([p, role]) => {
-          if (seen.has(p)) {
-            const e = why.find((x) => x.palace === p);
-            if (e && role !== "you" && role !== "matter" && role !== "topic")
-              e.point += ` This palace also shows ${role}.`;
-            return;
-          }
-          seen.add(p);
-          const o = P[p],
-            g = o.gate[0];
-          const lead =
-            LEAD[role] ||
-            (role === "topic"
-              ? `The ${EN[o.gate]} door lands here`
-              : role === "matter"
-                ? "The matter itself sits here"
-                : role === "capital"
-                  ? "Wu, the stem for your capital, sits here"
-                  : role === "you"
-                    ? "You (the day stem) sit here"
-                    : `The ${EN[o.gate]} door, which shows ${role}, lands here`);
+        // Why: you, the outcome, the focus palace, then the side palaces.
+        const story = (p) => {
+          const o = P[p];
+          return `${o.gate ? `Its ${EN[o.gate]} door brings ${DT[o.gate[0]]}. ` : ""}The star adds ${SX[skey(o)]}, and the deity adds ${DX[DK[o.deity]]}${flags(p)}.`;
+        };
+        const why = [];
+        if (A) why.push({ palace: A, point: `You (stem ${ds}) sit in Palace ${A}: you are ${capWord(qA)}. ${story(A)}` });
+        if (O)
+          why.push({
+            palace: O,
+            point: `The outcome (hour stem ${hs}) sits in Palace ${O} and ${worthWord(qO)}. ${O === A ? "It shares your palace." : relSay(rO, "the outcome", qA, qO, worth)} ${O === A ? "" : story(O)}`.trim(),
+          });
+        if (F && F !== O)
+          why.push({
+            palace: F,
+            point: `${FN[0].toUpperCase() + FN.slice(1)} sits in Palace ${F} and ${worthWord(qF)}. ${relSay(rF, "it", qA, qF, worth)} ${story(F)}`,
+          });
+        else if (F && why[1]) why[1].point += ` It also holds ${FN}.`;
+        S.forEach(([p, n]) => {
+          const r = relOf(p, A);
           why.push({
             palace: p,
-            point: `${lead}, bringing ${DT[g]}. The star adds ${SX[skey(o)]}, and the deity adds ${DX[DK[o.deity]]}. Overall ${qual(score(p))}${flags(p)}.${role === (T.relDoor ? "topic" : "matter") ? relTxt : ""}`,
+            point: `${n[0].toUpperCase() + n.slice(1)} sits in Palace ${p}${/void/.test(tg(p)) ? ", which is void, so it is not a real factor yet" : ""}. ${r === "presses" ? "It presses on you." : r === "feeds" || r === "with" || r === "same" ? "It is on your side." : r === "drains" ? "It takes energy from you." : "You can manage it."}`,
           });
         });
-        const all = Object.keys(P)
-            .map(Number)
-            .filter((p) => p != 5),
-          best = all.sort((a, b) => score(b) - score(a))[0];
-        const kp = keys.map((x) => x[0]),
-          tgs = kp.map((p) => P[p].tags.join("|")).join("|"),
-          worst = kp.slice().sort((a, b) => score(a) - score(b))[0];
+        // The main block: Geng, read by the deity with it and how its palace relates to yours.
+        const G = hp("庚"),
+          rG = relOf(G, A);
+        const blockTxt =
+          G && A
+            ? `Main block: ${BLOCK[DK[P[G].deity]] || "an obstacle"} (Geng in Palace ${G}, ${DN[PAL[G][1]]}); ${blockSay[rG]}${/void/.test(tg(G)) ? ". It is void, so it is weaker than it looks" : ""}.`
+            : "";
+        // Where help comes from: the palace whose element feeds yours (best rated one).
+        const feedEl = A && Object.keys(GEN).find((e) => GEN[e] === PE[A]),
+          help = [1, 2, 3, 4, 6, 7, 8, 9]
+            .filter((p) => PE[p] === feedEl)
+            .sort((a, b) => redOf(b) - redOf(a))[0];
         const lead = (
           T.soft
-            ? {
-                Favorable: "Keep going:",
-                Mixed: "One small step:",
-                Wait: "Go gently:",
-                Unfavorable: "Go gently:",
-              }
+            ? { Favorable: "Keep going:", Mixed: "One small step:", Wait: "Go gently:", Unfavorable: "Go gently:" }
             : {
                 Favorable: "Go ahead now:",
-                Mixed: "Move in small steps:",
+                Mixed: lean === "good" ? "Do whatever it takes:" : "Move in small steps:",
                 Wait: "Prepare, but do not commit yet:",
                 Unfavorable: "Not now for the main move. Meanwhile,",
               }
         )[v];
-        const act = [`${lead} ${stepAt(doorP)}`];
-        if (best !== doorP) act.push(`Lean on the strongest palace: ${stepAt(best)}`);
-        if (worst !== best && worst !== doorP)
-          act.push(
-            `Around Palace ${worst} (${DN[PAL[worst][1]]}), avoid ${AVD[P[worst].gate[0]]}: it brings ${DX[DK[P[worst].deity]]}.`,
-          );
+        const act = [];
+        if (F && P[F].gate) act.push(`${lead} ${stepAt(F)}`);
+        else if (O && P[O].gate) act.push(`${lead} ${stepAt(O)}`);
+        if (help && help !== F) act.push(`Help comes from the ${DN[PAL[help][1]].toLowerCase()} (Palace ${help}), the palace that feeds yours: ${stepAt(help)}`);
+        if (G && P[G].gate && G !== F && G !== help)
+          act.push(`Around Palace ${G} (${DN[PAL[G][1]]}), avoid ${AVD[P[G].gate[0]]}: that is where the block sits.`);
+        const tgs = [A, O, F].map(tg).join("|");
         const timing = NEST ? "" : timingText(key, v, tgs);
-        let caution = `Weakest point is Palace ${worst} (${nm(worst)}): ${DX[DK[P[worst].deity]]}${flags(worst)}.`;
+        let caution = blockTxt;
         if (key === "health")
           caution += " This is not medical advice; please see a professional for health concerns.";
+        const keys = [
+          [F, "topic", 1],
+          [O, "matter", 1],
+          [A, "you", 1],
+        ]
+          .concat(S.map(([p, n]) => [p, n, 1]))
+          .filter((x) => x[0]);
         const reasoning =
           `${i.ju} · ${i.jieqi.replace("节气：", "")} · ${i.fu} · ${i.shi}\n` +
           keys
             .map(
               ([p, role]) =>
-                `P${p} ${PAL[p][0]} ${PE[p]} (${role}): ${P[p].deity} ${P[p].star} ${P[p].gate} | heaven ${P[p].tian} earth ${P[p].di} | ${P[p].tags.join(", ") || "no marks"} | score ${score(p).toFixed(1)}`,
+                `P${p} ${PAL[p][0]} ${PE[p]} (${role}): ${P[p].deity} ${P[p].star} ${P[p].gate} | heaven ${P[p].tian} earth ${P[p].di} | ${P[p].tags.join(", ") || "no marks"} | ink ${redOf(p)} | to you: ${relOf(p, A) || "-"}`,
             )
             .join("\n") +
-          `\nWeighted score ${avg.toFixed(1)}. Rules: door, star, deity and stem ratings from the course notes, reduced by Door and Palace compel, adjusted for Fu Yin, Fan Yin, punishment and void.`;
+          `\nCan get ${get.toFixed(1)}, worth ${worth.toFixed(1)}. Method: you (day stem), outcome (hour stem), focus palace; ratings count supportive minus difficult characters; element relations to your palace decide if you can get it.` +
+          (G ? `\nBlock: Geng in P${G} with ${P[G].deity}, ${rG} you.` : "") +
+          (help ? `\nHelp: P${help} (${feedEl} feeds your ${PE[A]}).` : "");
         if (FYC)
           sumTxt =
             "Every heaven stem is back on its own earth stem, so nothing moves in this hour. Wait for the next hour and cast again. The notes below are only for study.";
         const R = {
           verdict: v,
+          label,
+          lean,
           headline: head,
           summary: sumTxt,
           why,
-          max: T.extra ? 4 : 0,
-          actions: act,
+          max: 4,
+          actions: act.slice(0, 3),
           timing,
           caution,
           reasoning,
+          key,
         };
         return T.soft ? soften(R, v, keys) : R;
       }
@@ -3049,7 +3203,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           .map((k) => k + " = " + monWhen(k))
           .join(
             "; ",
-          )}.\nDay stem ${z.day[0]} sits in Palace ${hp(z.day[0])}. Hour stem ${z.time[0]} sits in Palace ${hp(z.time[0] === "甲" ? i.xunshou.slice(-1) : z.time[0])}.\n`;
+          )}.\nDay stem ${z.day[0]} sits in Palace ${hp(z.day[0])}. Hour stem ${z.time[0]} sits in Palace ${hp(z.time[0] === "甲" ? i.xunshou.slice(-1) : z.time[0])}. Asker gender: ${ASEX === "f" ? "female" : ASEX === "m" ? "male" : "not set"}.\n`;
         for (const p of [1, 8, 3, 4, 9, 2, 7, 6]) {
           const o = P[p];
           s += `Palace ${p} ${PAL[p][0]} (${PAL[p][1]}, ${PE[p]}): deity ${o.deity}, star ${o.star}, gate ${o.gate}, heaven stem ${o.tian}, earth stem ${o.di}${o.an ? ", hidden stem " + o.an : ""}${o.tags.length ? "; marks: " + o.tags.join(", ") : ""}\n`;
@@ -3063,7 +3217,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       // Copies the chart and your question to the clipboard.
       function copyPrompt() {
         const q = $("q").value.trim() || "(write your question here)";
-        const t = `Read this Qimen Dunjia chart (shijia zhuanpan chaibu, Joey Yap school). Use the course rules: Course rules: the day stem is the asker and the hour stem the outcome; if the outcome feeds the asker it is positive, if it presses on the asker it is negative. Focus points: career = Open door, wealth = Life door plus the Wu stem (capital), a focus point in a void palace means unavailable or reduced. Geng is the problem stem; its deity shows the type of problem. Open, Rest and Life doors are auspicious, Delusion and Scenery neutral, Harm, Death and Fear inauspicious. Void and horse come from the hour pillar only. Also: death and emptiness (void) means not ready or not available yet; it usually fills within hours or days (use the computed Near-term timing), and for big long-range matters it opens around the months of its direction (N Dec, NE Jan-Feb, E Mar, SE Apr-May, S Jun, SW Jul-Aug, W Sep, NW Oct-Nov). The Chief stands for the boss. Stars show the setting: Pillar noisy, Heart rule-bound, Grass creative, Ambassador profit-driven, Destructor chaotic, Assistant academic, Hero cheerful, Grain large. The Open door home palace (north-west) is the current job and its present palace the new one. Rui (Grain) is illness; Heart is modern medicine, Yi traditional; the Open door can mean an operation. If the outcome feeds the asker, or shares the asker element, it can be had; if it presses on the asker, it cannot; if the asker feeds it, it is very hard; if the asker presses it, it costs something. A solution lies in the palace whose element feeds the asker. Read the outcome quality first, and do not read every palace. Look for special formations (Green Dragon Returns, Flying Bird Fall into Cave, Jade Maiden Watching the Door, Real, Double and Nobility Deception). Answer my question in plain English: a verdict first, then up to 3 reasons tied to palaces, then practical steps built from the chart (door = kind of action, star = setting, deity = who helps, palace direction = where), then timing in two short, plain sentences without jargon: first when to do the main step (the best slot coming up from the Near-term timing lines, for example \"Do your calming step tomorrow 7-9 AM; that is the best slot coming up.\"), then when the hard part should ease (the day the empty palace fills, for example \"This stuck feeling should ease by Fri 6 Nov, 4 days away.\"). Copy days and times from those lines; do not calculate dates yourself, and use months only for long-range life decisions.\n\nCHART:\n${chartText()}\n\nMY QUESTION: ${q}`;
+        const t = `Read this Qimen Dunjia chart (shijia zhuanpan chaibu, Joey Yap school). Use the course rules: Course rules: the day stem is the asker and the hour stem the outcome; if the outcome feeds the asker it is positive, if it presses on the asker it is negative. Focus points: career = Open door, wealth = Life door plus the Wu stem (capital), a focus point in a void palace means unavailable or reduced. Geng is the problem stem; its deity shows the type of problem. Open, Rest and Life doors are auspicious, Delusion and Scenery neutral, Harm, Death and Fear inauspicious. Void and horse come from the hour pillar only. Also: death and emptiness (void) means not ready or not available yet; it usually fills within hours or days (use the computed Near-term timing), and for big long-range matters it opens around the months of its direction (N Dec, NE Jan-Feb, E Mar, SE Apr-May, S Jun, SW Jul-Aug, W Sep, NW Oct-Nov). The Chief stands for the boss. Stars show the setting: Pillar noisy, Heart rule-bound, Grass creative, Ambassador profit-driven, Destructor chaotic, Assistant academic, Hero cheerful, Grain large. The Open door home palace (north-west) is the current job and its present palace the new one. Rui (Grain) is illness; Heart is modern medicine, Yi traditional; the Open door can mean an operation. If the outcome feeds the asker, or shares the asker element, it can be had; if it presses on the asker, it cannot; if the asker feeds it, it is very hard; if the asker presses it, it costs something. A solution lies in the palace whose element feeds the asker. Read the outcome quality first, and do not read every palace. Look for special formations (Green Dragon Returns, Flying Bird Fall into Cave, Jade Maiden Watching the Door, Real, Double and Nobility Deception). Answer my question in plain English: a verdict first, then answer two questions: can I get it (how the outcome palace and the topic palace feed or press on my day-stem palace) and is it worth having (how many supportive versus difficult characters those palaces hold), then up to 3 reasons tied to palaces, naming Geng's palace as the main block, then practical steps built from the chart (door = kind of action, star = setting, deity = who helps, palace direction = where), then timing in two short, plain sentences without jargon: first when to do the main step (the best slot coming up from the Near-term timing lines, for example \"Do your calming step tomorrow 7-9 AM; that is the best slot coming up.\"), then when the hard part should ease (the day the empty palace fills, for example \"This stuck feeling should ease by Fri 6 Nov, 4 days away.\"). Copy days and times from those lines; do not calculate dates yourself, and use months only for long-range life decisions.\n\nCHART:\n${chartText()}\n\nMY QUESTION: ${q}`;
         const b = $("copy"),
           label =
             '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>' +
@@ -3291,7 +3445,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 23:52 23/11/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 16:04 29/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -3340,6 +3494,25 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             };
           });
         $("s-yr").onchange = () => setAsker(+$("s-yr").value || 0);
+        $("s-sex")
+          .querySelectorAll("button")
+          .forEach(
+            (b) =>
+              (b.onclick = () => {
+                ASEX = b.dataset.x;
+                try {
+                  localStorage.setItem("qm-sex", ASEX);
+                } catch (e) {}
+                $("s-sex")
+                  .querySelectorAll("button")
+                  .forEach((x) => x.classList.toggle("on", x === b));
+                if (chart) render();
+              }),
+          );
+        $("s-log").onclick = () => {
+          $("set").hidden = true;
+          openLog();
+        };
         $("s-guide").onclick = () => {
           $("set").hidden = true;
           openGuide();
@@ -3369,8 +3542,9 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           `<h2>How to read this</h2>
       <div class="stp"><b>1. What it is</b><p>Qimen Dunjia reads a chart cast for one moment. The chart describes the situation at the time you ask.</p></div>
       <div class="stp"><b>2. How to use it</b><p>Ask your question first, then cast. Press <i>Now</i> and <i>Cast</i> when you actually have the question; a sign from your day, such as news about the matter, is a good cue. Pick a topic, then read the answer. Trust the first chart: asking again at another time to get a nicer result defeats the method.</p></div>
-      <div class="stp"><b>3. Reading a palace</b><p>The 8 outer palaces are directions. Top row of a tile: heaven stem (people), star (conditions), deity (unseen forces). Bottom row: earth stem and the door (action). The big corner number is the Ju number.</p><p>Bold blue characters are the supportive ones and lighter grey characters are the difficult ones.</p><p>Dots: red is caution, green is void or horse, gold is feeding. Badges: Day and Hour mark your day and hour stems, 甲 marks the hidden leader (the Chief palace), and Envoy marks the lead door.</p></div>
-      <div class="stp"><b>4. Tap to learn</b><p>Tap any palace for its meaning. Tap a reason in a reading to jump to its palace.</p></div>
+      <div class="stp"><b>3. Reading a palace</b><p>The 8 outer palaces are directions. Top row of a tile: heaven stem (people), star (conditions), deity (unseen forces). Bottom row: earth stem and the door (action). The big corner number is the Ju number.</p><p>Heavy black characters are the supportive ones and light grey characters are the difficult ones.</p><p>Marks: a red dot is caution, a green ring is void or horse, a gold diamond is feeding. Badges: Day and Hour mark your day and hour stems, 甲 marks the hidden leader (the Chief palace), and Envoy marks the lead door.</p></div>
+      <div class="stp"><b>4. How a reading is made</b><p>You are your day stem's palace, the outcome is the hour stem's palace, and each topic adds its own palace (the Open door for a new job, the Life door for money, Six Harmony for a relationship). Each palace is rated by its supportive and difficult characters. How the outcome and topic palaces feed or press on yours answers "can you get it?"; their ratings answer "is it worth it?". Geng shows the main block.</p></div>
+      <div class="stp"><b>5. Tap to learn</b><p>Tap any palace for its meaning. Tap a reason in a reading to jump to its palace.</p></div>
       <button class="btn wide" id="g-ok">Got it</button><button class="btn g wide" id="g-gl">Open glossary</button>`,
         );
         $("g-ok").onclick = () => {
@@ -3397,6 +3571,77 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
               .join("") +
             `</div>`,
         );
+      }
+      // ── Reading log: save a reading, later tick what happened, and see how often the chart was right ──
+      let LOG = [];
+      try {
+        LOG = JSON.parse(localStorage.getItem("qm-log") || "[]");
+        ASEX = localStorage.getItem("qm-sex") || "";
+      } catch (e) {}
+      const saveLog = () => {
+        try {
+          localStorage.setItem("qm-log", JSON.stringify(LOG.slice(-300)));
+        } catch (e) {}
+      };
+      // A positive call is right if it happened; a negative or wait call is right if it did not.
+      const POS = (e) => e.v === "Favorable" || (e.v === "Mixed" && e.lean === "good");
+      const hit = (e) =>
+        e.res === "partly" ? 0.5 : (e.res === "yes") === POS(e) ? 1 : 0;
+      function logReading(o, q) {
+        LOG.push({
+          id: Date.now(),
+          cast: $("dt").value,
+          k: o.key || "",
+          t: (o.key && TOP[o.key] && TOP[o.key].label) || "Own question",
+          q: (q || "").slice(0, 140),
+          v: o.verdict,
+          lean: o.lean || "",
+          label: o.label || o.verdict,
+          head: (o.headline || "").slice(0, 160),
+          res: "",
+        });
+        saveLog();
+      }
+      function openLog() {
+        const done = LOG.filter((e) => e.res),
+          pct = (a) => (a.length ? Math.round((100 * a.reduce((n, e) => n + hit(e), 0)) / a.length) + "%" : "–"),
+          by = {};
+        done.forEach((e) => (by[e.t] = by[e.t] || []).push(e));
+        const rows = LOG.slice()
+          .reverse()
+          .map(
+            (e) =>
+              `<div class="lg-e" data-id="${e.id}"><div class="lg-h"><b>${e.t}</b><span>${e.cast.replace("T", " ")}</span></div><div class="lg-v">${e.label}: ${e.head}</div>${e.q ? `<div class="lg-q">${e.q}</div>` : ""}<div class="seg lg-r">${[["yes", "Happened"], ["partly", "Partly"], ["no", "Did not"]].map(([r, t]) => `<button data-r="${r}" class="${e.res === r ? "on" : ""}">${t}</button>`).join("")}</div></div>`,
+          )
+          .join("");
+        openSheet(
+          "gd",
+          `<h2>Reading log<small>Tick what really happened. A good call counts as right if it happened, a poor or not-yet call if it did not.</small></h2><div class="lg-s"><div><b>${pct(done)}</b><span>right, from ${done.length} checked</span></div>${Object.entries(by)
+            .map(([t, a]) => `<div><b>${pct(a)}</b><span>${t} (${a.length})</span></div>`)
+            .join("")}</div>${rows || '<p class="hint">No saved readings yet. After a reading, tap Save to my log.</p>'}${LOG.length ? '<button class="btn g wide" id="lg-x">Clear the log</button>' : ""}`,
+        );
+        document.querySelectorAll("#gd-b .lg-e").forEach((d) =>
+          d.querySelectorAll("[data-r]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                const e = LOG.find((x) => x.id === +d.dataset.id);
+                e.res = e.res === b.dataset.r ? "" : b.dataset.r;
+                saveLog();
+                openLog();
+              }),
+          ),
+        );
+        if ($("lg-x"))
+          $("lg-x").onclick = () => {
+            if (!$("lg-x").dataset.sure) {
+              $("lg-x").dataset.sure = 1;
+              $("lg-x").textContent = "Tap again to clear every saved reading";
+              return;
+            }
+            LOG = [];
+            saveLog();
+            openLog();
+          };
       }
       // Builds the topic buttons above the board.
       function buildTopq() {
