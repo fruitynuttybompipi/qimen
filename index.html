@@ -735,7 +735,7 @@
       #topq {
         margin-bottom: 12px;
       }
-      #topq .tq-l {
+      .tq-l {
         font: 600 13px/1 var(--lab);
         letter-spacing: 0.14em;
         text-transform: uppercase;
@@ -1760,6 +1760,54 @@
   margin-top: 8px;
   min-height: 44px;
   font-size: 16px;
+}
+
+/* side-scroll buttons, mouse and trackpad only */
+.sx {
+  position: relative;
+}
+.sx-b {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sx-b {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 36px;
+    height: 44px;
+    padding: 0;
+    background: var(--ink);
+    color: var(--card);
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .sx-b[hidden] {
+    display: none;
+  }
+  .sx-l {
+    left: 0;
+  }
+  .sx-r {
+    right: 0;
+  }
+  .sx-b svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sx-b:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
 }
 </style>
   </head>
@@ -3544,7 +3592,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 14:46 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:10 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -3850,6 +3898,39 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           w.appendChild(b);
         });
         host.appendChild(w);
+      }
+      // Desktop: left and right buttons on rows that scroll sideways (touch screens swipe instead).
+      function hscroll(el) {
+        if (!el || el.dataset.hs) return;
+        el.dataset.hs = 1;
+        const w = h("div", "sx");
+        el.parentNode.insertBefore(w, el);
+        w.appendChild(el);
+        const mk = (d) => {
+          const b = h("button", "sx-b sx-" + (d < 0 ? "l" : "r"));
+          b.type = "button";
+          b.setAttribute("aria-label", d < 0 ? "Scroll left" : "Scroll right");
+          b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}"/></svg>`;
+          b.onclick = () =>
+            el.scrollBy({
+              left: d * el.clientWidth * 0.75,
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            });
+          w.appendChild(b);
+          return b;
+        };
+        const L = mk(-1),
+          R = mk(1);
+        const up = () => {
+          L.hidden = el.scrollLeft <= 2;
+          R.hidden = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+        };
+        el.addEventListener("scroll", up, { passive: true });
+        const ro = new ResizeObserver(up);
+        ro.observe(el);
+        const mo = new MutationObserver(up);
+        mo.observe(el, { childList: true });
+        up();
       }
       // Builds the topic buttons above the board.
       function buildTopq() {
@@ -4293,6 +4374,8 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       });
       $("copy").onclick = copyPrompt;
       buildTopq();
+      ["topics", "chips"].forEach((id) => hscroll($(id)));
+      hscroll($("topq").querySelector(".tq-c"));
       applyMode();
       $("gear").onclick = openSettings;
       $("qbtn").onclick = openGuide;
