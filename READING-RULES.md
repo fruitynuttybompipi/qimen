@@ -26,31 +26,33 @@ A clear goal gives a clear chart, so each topic asks what you want from it. The 
 
 | Topic | Question | Topic palace | Also checks |
 |---|---|---|---|
-| Work | How can I improve my working relationship with my boss? | Chief | Rui, Ji, Xin |
-| Work | What can I do to gain my boss's trust, support and recognition? | Chief | View door (recognition), Rui, Ji, Xin |
-| Work | What is affecting the progress of my work, and how can I move it forward? | Open door | Rui, Ji, Xin |
-| Work | How does my boss perceive me professionally? | Chief | How the Chief's palace relates to yours |
-| Work | What should I pay attention to with my boss? | Chief | Xin (troublemaker) relation to you |
-| Mindfulness | Am I moving forward, or still stuck in the past? | Rest door | Fu Yin = stuck, Fan Yin = going over old ground, horse = moving |
-| Mindfulness | What is holding me back mentally or emotionally? | Moon | Rest door |
-| Mindfulness | How can I regain inner peace and clarity? | Rest door | Moon |
-| Mindfulness | What should I let go of? | Death door | The deity with it names what to release |
-| Mindfulness | What should I focus on for my well-being? | Heart star | Rest door, Moon |
-| Career | Is my contribution recognised and valued? | View door | Chief |
-| Career | Am I heading in the right direction? | Open door | Chief, where the Open door points |
-| Career | What opportunities or obstacles should I watch? | Open door | Chief, Life door (opportunity) |
-| Career | How is my team environment? | North-west palace (current workplace) | Six Harmony (team) |
-| Career | Does my workplace support long-term growth? | North-west palace | Open door (growth) |
-| Money | Buy now, or wait? | Life door | Wu, Six Harmony, impulse and waste checks |
-| Money | Is this a worthwhile long-term investment? | Life door | Wu, Nine Earth (lasting value) |
-| Money | Does it fit my long-term financial priorities? | Wu | Life door |
-| Money | What hidden risks should I consider? | Life door | Tortoise or Phoenix (hidden downsides) relation to you |
-| Money | Will I be satisfied, or regret it? | Life door | Moon (how you will feel) relation to you |
+| Work | How can I build a stronger working relationship with my boss, and what is getting in the way of it now? | Chief | Rui, Ji, Xin |
+| Work | How can I gain my boss's trust, support and recognition, and what gaps are stopping me from getting them? | Chief | View door (recognition), Rui, Ji, Xin |
+| Work | How can I move my work forward, and what is slowing its progress right now? | Open door | Rui, Ji, Xin |
+| Work | How can I earn my boss's professional respect, and what is shaping how they see me now? | Chief | How the Chief's palace relates to yours |
+| Work | How can I manage my relationship with my boss well, and what risks or blind spots should I watch for? | Chief | Xin (troublemaker) relation to you |
+| Mindfulness | How can I truly move forward, and what part of the past is still holding me in place? | Rest door | Fu Yin = stuck, Fan Yin = going over old ground, horse = moving |
+| Mindfulness | How can I free myself to move on, and what is holding me back mentally or emotionally right now? | Moon | Rest door |
+| Mindfulness | How can I regain inner peace, emotional stability and clarity, and what is disturbing them now? | Rest door | Moon |
+| Mindfulness | How can I move forward by letting go, and what exactly do I need to release? | Death door | The deity with it names what to release |
+| Mindfulness | How can I improve my mental and emotional well-being, and what is draining it at the moment? | Heart star | Rest door, Moon |
+| Career | How can I get my professional contribution recognised and valued, and what is keeping it from being seen? | View door | Chief |
+| Career | How can I make sure my career is heading in the direction I want, and what could pull me off course? | Open door | Chief, where the Open door points |
+| Career | How can I make the most of the opportunities in my career development, and what obstacles stand in the way? | Open door | Chief, Life door (opportunity) |
+| Career | How can I work well within my current team, and what in the team environment should I be aware of? | North-west palace (current workplace) | Six Harmony (team) |
+| Career | How can I grow my career long term in my current workplace, and what in this environment could hold that growth back? | North-west palace | Open door (growth) |
+| Money | How can I time this purchase well, and what would make waiting the better choice? | Life door | Wu, Six Harmony, impulse and waste checks |
+| Money | How can I make sure this purchase holds its value long term, and what could undermine it? | Life door | Wu, Nine Earth (lasting value) |
+| Money | How can I keep this purchase in line with my long-term financial priorities, and where might it conflict with them? | Wu | Life door |
+| Money | How can I protect myself in this purchase, and what risks or hidden downsides should I check first? | Life door | Tortoise or Phoenix (hidden downsides) relation to you |
+| Money | How can I make a decision I will still be happy with in the long run, and what could turn it into a regret? | Life door | Moon (how you will feel) relation to you |
 | Buying | Is it good value? / Can I afford it? / Is the deal fair? / Property | Life door / Wu / Six Harmony / Nine Earth | Wu, Life door, Six Harmony |
 | Relationships | Are they still in it? / Financial support / Can we fix it? | Six Harmony / Life door / Assistant star and Moon | Partner stem; Tiger or Hook with the partner = danger |
 | Study | The title / Real knowledge | View door / Assistant star | |
 | Travel | The trip / A business trip / Going far | Open door / Life door / Nine Heaven | Horse |
 | Health | Modern treatment / Traditional / An operation | Heart star / Yi / Open door | Rui star (illness) |
+
+On the Ask tab you can add an optional line about your situation now; it is sent with the question.
 
 Each reading is laid out in three parts: **Current situation** (what is happening beneath the surface: you and the people or forces around you), **Potential outcome** (can you get it, is it worth it, and when it opens) and **Recommended action** (the main step from the topic palace, then where help comes from and what to avoid).
 
