@@ -35,6 +35,7 @@ A clear goal gives a clear chart, so each topic asks what you want from it. The 
 | Mindfulness | How can I free myself to move on, and what is holding me back mentally or emotionally right now? | Moon | Rest door |
 | Mindfulness | How can I regain inner peace, emotional stability and clarity, and what is disturbing them now? | Rest door | Moon |
 | Mindfulness | How can I move forward by letting go, and what exactly do I need to release? | Death door | The deity with it names what to release |
+| Mindfulness | How can I get my energy and momentum back, and what is making things feel unlucky right now? | Chief (luck and support) | Rest door, Moon; your own palace for energy; Geng's deity for what makes it feel unlucky; when it eases = when the empty palace fills, else the next good slot |
 | Mindfulness | How can I improve my mental and emotional well-being, and what is draining it at the moment? | Heart star | Rest door, Moon |
 | Career | How can I get my professional contribution recognised and valued, and what is keeping it from being seen? | View door | Chief |
 | Career | How can I make sure my career is heading in the direction I want, and what could pull me off course? | Open door | Chief, where the Open door points |

@@ -3257,6 +3257,18 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
                 ? " The horse sits with you or the Moon: you are moving on."
                 : " Nothing in your palace or the Moon's holds you in place: you are moving, if slowly.";
         }
+        if (T.low) {
+          const ta = tg(A);
+          sumTxt += /void/.test(ta)
+            ? " Your own palace is void: your energy is running low right now."
+            : /Fu Yin/.test(ta)
+              ? " Fu Yin sits in your palace: you feel stuck in place."
+              : qA <= -1
+                ? " Your palace holds more difficult than supportive characters: you feel weighed down."
+                : " Your own palace is sound: the heaviness comes from around you, not from you.";
+          const gp = hp("庚");
+          if (gp) sumTxt += ` What makes it feel unlucky: ${BLOCK[DK[P[gp].deity]] || "an obstacle"} (Geng in Palace ${gp}).`;
+        }
         if (T.letgo && F) sumTxt += ` What to release: ${BLOCK[DK[P[F].deity]] || "an old habit"} (the deity with the Death door).`;
         if (T.partner && ASEX) {
           const pp = hp(ASEX === "f" ? "庚" : "乙");
@@ -3396,6 +3408,25 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           (G ? `\nBlock: Geng in P${G} with ${P[G].deity}, ${rG} you.` : "") +
           (help ? `\nHelp: P${help} (${feedEl} feeds your ${PE[A]}).` : "");
         let todoTxt = act[0] || lead.replace(/[:,]$/, ".");
+        if (T.low) {
+          if (!NEST) {
+            const vf = voidFill(),
+              nw = nextWin(key);
+            const empty = /void/.test(tg(A)) || /void/.test(tg(F));
+            aheadTxt += empty && (vf.wh || vf.dy)
+              ? ` When it eases: the empty palace starts to fill ${vf.wh ? "from " + vf.wh : ""}${vf.wh && vf.dy ? ", and more clearly " : ""}${vf.dy ? (vf.wh ? "" : "from ") + vf.dy : ""}; expect things to feel lighter from then.`
+              : nw.good
+                ? ` When it eases: the next lighter stretch starts ${nw.good}.`
+                : nw.mixed
+                  ? ` When it eases: a slightly better stretch comes ${nw.mixed}; a clear lift is not in the next day.`
+                  : " When it eases: no clear lift shows in the next day; cast again tomorrow at a set time.";
+          }
+          const hd = help && P[help].gate ? stepAt(help) : F && P[F].gate ? stepAt(F) : "",
+            gd = G && P[G].gate && AVD[P[G].gate[0]];
+          todoTxt =
+            (hd ? `Do: ${hd}` : "Do: rest and keep your plans small for now.") +
+            (gd ? ` Avoid: ${gd}, especially around Palace ${G} (${DN[PAL[G][1]]}), where the block sits. Don't start big new things until it eases.` : " Don't start big new things until it eases.");
+        }
         if (FYC) {
           sumTxt = "Every heaven stem is back on its own earth stem: the situation is frozen for now.";
           aheadTxt = "Nothing moves either way for the moment, so it will not get worse or better.";
@@ -3413,7 +3444,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           ask: GD && GD[3],
           why,
           max: 4,
-          actions: act.slice(1, 3),
+          actions: T.low ? [] : act.slice(1, 3),
           timing,
           caution,
           reasoning,
@@ -3707,7 +3738,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:47 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 16:00 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -4004,6 +4035,14 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           drains: "draws from your palace: you give them more than they notice",
           control: "is controlled by your palace: they see you as capable, perhaps as a rival",
         },
+        XLUCK = {
+          with: "sits with you: support is close at hand",
+          same: "shares your element: your luck is steady underneath",
+          feeds: "feeds your palace: luck is on your side, even if it does not feel like it yet",
+          presses: "presses on your palace: this is a genuinely heavy patch, not just a feeling",
+          drains: "draws from your palace: you are giving out more energy than you get back",
+          control: "is controlled by your palace: you can turn this around with effort",
+        },
         XFEEL = {
           with: "sits with you: you are likely to feel at ease with it",
           same: "matches your own nature: you are likely to stay content",
@@ -4025,6 +4064,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           ["hold", "What holds me back", { focus: ["deity", "阴", "your feelings (the Moon)"], side: [["door", "休", "rest (the Rest door)"]], noun: "what holds you back" }, "How can I free myself to move on, and what is holding me back mentally or emotionally right now?"],
           ["peace", "Regaining inner peace", {}, "How can I regain inner peace, emotional stability and clarity, and what is disturbing them now?"],
           ["letgo", "What to let go of", { focus: ["door", "死", "what to release (the Death door)"], side: [["door", "休", "rest (the Rest door)"]], letgo: 1, noun: "letting go" }, "How can I move forward by letting go, and what exactly do I need to release?"],
+          ["low", "Low energy or unlucky phase", { focus: ["deity", "符", "luck and support (the Chief)"], side: [["door", "休", "rest (the Rest door)"], ["deity", "阴", "your inner world (the Moon)"]], worthBy: [0, 1], x: ["deity", "符", "Luck and support (the Chief)", XLUCK], low: 1, noun: "this low phase" }, "How can I get my energy and momentum back, and what is making things feel unlucky right now?"],
           ["well", "My overall well-being", { focus: ["star", "心", "healing (the Heart star)"], side: [["door", "休", "rest (the Rest door)"], ["deity", "阴", "your inner world (the Moon)"]], noun: "your well-being" }, "How can I improve my mental and emotional well-being, and what is draining it at the moment?"],
         ],
         career: [
