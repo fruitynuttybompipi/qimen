@@ -1809,6 +1809,43 @@
     outline-offset: 2px;
   }
 }
+
+/* log reminder and best times */
+.pend {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--acc);
+  border-radius: 2px;
+  color: var(--ink);
+  font: 600 15px/1.3 var(--body);
+  cursor: pointer;
+}
+.pend[hidden] {
+  display: none;
+}
+.bt {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.bt b {
+  display: block;
+  font: 600 13px/1.2 var(--lab);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.bt ul {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
 </style>
   </head>
   <body>
@@ -1845,6 +1882,7 @@
         </div>
         <div class="fyb" id="fyban" hidden></div>
         <div class="hdr" id="hdr"></div>
+        <button class="pend" id="pend" hidden></button>
         <div id="topq"></div>
         <div id="hint"></div>
         <div id="recast"></div>
@@ -2404,6 +2442,24 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             sv.disabled = true;
           };
           out.appendChild(sv);
+          pend();
+        }
+        if (o.key && TOP[o.key] && o.verdict) {
+          const bt = h("button", "btn g wide", "Best times to act");
+          bt.onclick = () => {
+            const r = bestTimes(o.key),
+              d = h("div", "bt");
+            d.append(h("b", "", "Best times in the next three days"));
+            if (r.good.length) {
+              const ul = h("ul", "");
+              r.good.forEach((t) => ul.append(h("li", "", t)));
+              d.append(ul);
+            } else d.append(h("div", "sm", "No clearly good slot in the next three days."));
+            if (r.good.length < 3 && r.lean.length) d.append(h("div", "sm", "Workable with effort: " + r.lean.join(", ") + "."));
+            d.append(h("div", "sm", "Waking hours only (7 AM to 11 PM). Each slot is two hours."));
+            bt.replaceWith(d);
+          };
+          out.appendChild(bt);
         }
         if (MODE === "beginner" && o.why && o.why.length) {
           const b = h("button", "btn g wide", "Show me how");
@@ -3584,7 +3640,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:17 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:23 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -3737,6 +3793,8 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           lean: o.lean || "",
           label: o.label || o.verdict,
           head: (o.headline || "").slice(0, 160),
+          g: (o.key && GOAL[o.key]) || "",
+          gl: (o.key && GOALS[o.key] && (GOALS[o.key].find((g) => g[0] === (GOAL[o.key] || GOALS[o.key][0][0])) || [])[1]) || "",
           res: "",
         });
         saveLog();
@@ -3744,20 +3802,33 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       function openLog() {
         const done = LOG.filter((e) => e.res),
           pct = (a) => (a.length ? Math.round((100 * a.reduce((n, e) => n + hit(e), 0)) / a.length) + "%" : "–"),
-          by = {};
-        done.forEach((e) => (by[e.t] = by[e.t] || []).push(e));
-        const rows = LOG.slice()
-          .reverse()
-          .map(
-            (e) =>
-              `<div class="lg-e" data-id="${e.id}"><div class="lg-h"><b>${e.t}</b><span>${e.cast.replace("T", " ")}</span></div><div class="lg-v">${e.label}: ${e.head}</div>${e.q ? `<div class="lg-q">${e.q}</div>` : ""}<div class="seg lg-r">${[["yes", "Happened"], ["partly", "Partly"], ["no", "Did not"]].map(([r, t]) => `<button data-r="${r}" class="${e.res === r ? "on" : ""}">${t}</button>`).join("")}</div></div>`,
-          )
-          .join("");
+          group = (f) => {
+            const o = {};
+            done.forEach((e) => (o[f(e)] = o[f(e)] || []).push(e));
+            return Object.entries(o).sort((a, b) => b[1].length - a[1].length);
+          },
+          tiles = (g) => g.map(([t, a]) => `<div><b>${pct(a)}</b><span>${escH(t)} (${a.length})</span></div>`).join("");
+        // Waiting for an outcome come first, oldest first; ticked ones follow, newest first.
+        const wait = LOG.filter((e) => !e.res).sort((a, b) => a.id - b.id),
+          seen = LOG.filter((e) => e.res).sort((a, b) => b.id - a.id);
+        const row = (e) =>
+          `<div class="lg-e" data-id="${e.id}"><div class="lg-h"><b>${escH(e.t)}</b><span>${escH(String(e.cast || "").replace("T", " "))}</span></div>${e.gl ? `<div class="lg-q">${escH(e.gl)}</div>` : ""}<div class="lg-v">${escH(e.label)}: ${escH(e.head)}</div>${e.q ? `<div class="lg-q">${escH(e.q)}</div>` : ""}<div class="seg lg-r">${[["yes", "Happened"], ["partly", "Partly"], ["no", "Did not"]].map(([r, t]) => `<button data-r="${r}" class="${e.res === r ? "on" : ""}">${t}</button>`).join("")}</div></div>`;
+        const few = done.length < 20 ? `<p class="hint">With ${done.length} checked this is only a first signal; about 20 ticked readings start to show a pattern.</p>` : "";
         openSheet(
           "gd",
-          `<h2>Reading log<small>Tick what really happened. A good call counts as right if it happened, a poor or not-yet call if it did not.</small></h2><div class="lg-s"><div><b>${pct(done)}</b><span>right, from ${done.length} checked</span></div>${Object.entries(by)
-            .map(([t, a]) => `<div><b>${pct(a)}</b><span>${t} (${a.length})</span></div>`)
-            .join("")}</div>${rows || '<p class="hint">No saved readings yet. After a reading, tap Save to my log.</p>'}${LOG.length ? '<button class="btn g wide" id="lg-x">Clear the log</button>' : ""}`,
+          `<h2>Reading log<small>Tick what really happened. A good call counts as right if it happened, a poor or not-yet call if it did not.</small></h2>` +
+            `<div class="lg-s"><div><b>${pct(done)}</b><span>right, from ${done.length} checked</span></div></div>${few}` +
+            (done.length
+              ? `<div class="lbl">By verdict</div><div class="lg-s">${tiles(group((e) => e.label || e.v))}</div>` +
+                `<div class="lbl">By topic</div><div class="lg-s">${tiles(group((e) => e.t))}</div>` +
+                `<div class="lbl">By question</div><div class="lg-s">${tiles(group((e) => e.t + (e.gl ? ": " + e.gl : "")))}</div>`
+              : "") +
+            (wait.length ? `<div class="lbl">Waiting for an outcome (${wait.length})</div>${wait.map(row).join("")}` : "") +
+            (seen.length ? `<div class="lbl">Checked</div>${seen.map(row).join("")}` : "") +
+            (LOG.length ? "" : '<p class="hint">No saved readings yet. After a reading, tap Save to my log.</p>') +
+            `<div class="lbl">Back up or merge</div><p class="hint">The app and the Home Screen version keep separate logs. Copy the log on one, then paste it into the other to merge them.</p>` +
+            `<button class="btn g wide" id="lg-c">Copy my log</button><textarea id="lg-in" class="sit" rows="3" placeholder="Paste a copied log here" aria-label="Paste a copied log"></textarea><button class="btn g wide" id="lg-m">Merge pasted log</button><p class="hint" id="lg-n" aria-live="polite"></p>` +
+            (LOG.length ? '<button class="btn g wide" id="lg-x">Clear the log</button>' : ""),
         );
         document.querySelectorAll("#gd-b .lg-e").forEach((d) =>
           d.querySelectorAll("[data-r]").forEach(
@@ -3767,9 +3838,48 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
                 e.res = e.res === b.dataset.r ? "" : b.dataset.r;
                 saveLog();
                 openLog();
+                pend();
               }),
           ),
         );
+        $("lg-c").onclick = async () => {
+          const t = JSON.stringify(LOG);
+          try {
+            await navigator.clipboard.writeText(t);
+            $("lg-n").textContent = `Copied ${LOG.length} reading${LOG.length === 1 ? "" : "s"}.`;
+          } catch (e) {
+            $("lg-in").value = t;
+            $("lg-in").select();
+            $("lg-n").textContent = "Copy did not work here. The log is in the box: select it and copy.";
+          }
+        };
+        $("lg-m").onclick = () => {
+          let a;
+          try {
+            a = JSON.parse($("lg-in").value);
+          } catch (e) {
+            a = null;
+          }
+          if (!Array.isArray(a)) {
+            $("lg-n").textContent = "That is not a copied log. Copy it again with Copy my log.";
+            return;
+          }
+          // Keep only well-formed entries; a ticked copy wins over an unticked one.
+          let n = 0;
+          a.filter((e) => e && typeof e.id === "number" && typeof e.t === "string").forEach((e) => {
+            const x = LOG.find((y) => y.id === e.id);
+            const c = {};
+            ["cast", "k", "t", "q", "v", "lean", "label", "head", "res", "g", "gl"].forEach((k) => (c[k] = typeof e[k] === "string" ? e[k].slice(0, 200) : ""));
+            c.id = e.id;
+            if (!x) LOG.push(c), n++;
+            else if (!x.res && c.res) (x.res = c.res), n++;
+          });
+          LOG.sort((p, q) => p.id - q.id);
+          saveLog();
+          openLog();
+          pend();
+          $("lg-n").textContent = n ? `Merged ${n} reading${n > 1 ? "s" : ""}.` : "Nothing new to merge.";
+        };
         if ($("lg-x"))
           $("lg-x").onclick = () => {
             if (!$("lg-x").dataset.sure) {
@@ -3780,7 +3890,33 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             LOG = [];
             saveLog();
             openLog();
+            pend();
           };
+      }
+      // Reminder on the Chart tab: saved readings older than half a day that still need an outcome.
+      function pend() {
+        const el = $("pend");
+        if (!el) return;
+        const n = LOG.filter((e) => !e.res && Date.now() - e.id > 12 * 3600e3).length;
+        el.hidden = !n;
+        el.textContent = n ? `${n} saved reading${n > 1 ? "s are" : " is"} waiting for an outcome. Tap to tick ${n > 1 ? "them" : "it"}.` : "";
+      }
+      // The next good two-hour slots for this topic and goal over the coming three days (waking hours only).
+      function bestTimes(key) {
+        const good = [],
+          lean = [];
+        scanWins(36, (k) => {
+          const hh = winAt(k).getHours();
+          if (hh < 7 || hh >= 23) return true;
+          let r = null;
+          try {
+            r = read(key);
+          } catch (e) {}
+          if (r && r.verdict === "Favorable") good.push(winLab(winAt(k)));
+          else if (r && r.verdict === "Mixed" && r.lean === "good") lean.push(winLab(winAt(k)));
+          return good.length < 5;
+        });
+        return { good, lean: lean.slice(0, 3) };
       }
       // ── Goals: the same topic is read from a different palace depending on what you want from it ──
       // Each goal: [id, button label, overrides merged onto TOP[key]]. The first goal is the topic's default.
@@ -4359,6 +4495,8 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       });
       $("copy").onclick = copyPrompt;
       buildTopq();
+      $("pend").onclick = openLog;
+      pend();
       ["topics", "chips"].forEach((id) => hscroll($(id)));
       hscroll($("topq").querySelector(".tq-c"));
       applyMode();
