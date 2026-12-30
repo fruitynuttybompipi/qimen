@@ -2646,14 +2646,14 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       };
       // Where the Open door sits, read against its home palace (north-west, metal).
       const OPENPOS = {
-        SW: "In the south-west it is fed by the earth, the best place for it.",
-        W: "In the west it shares its own element, which is good.",
+        SW: "The job sits in a palace that feeds it: the best setting for it.",
+        W: "The job sits in a palace of its own element: a good fit.",
         NW: "Back in its home palace (Fu Yin) means no real change: a promotion in name only.",
-        N: "In the north it can produce results, which is good for a career.",
-        NE: "In the north-east it is entering the graveyard: even a gain can feel stagnant.",
-        E: "In the east it presses on the palace: a hard road, though the money is there.",
-        SE: "In the south-east it is reversed (Fan Yin): you may get something different from what you applied for.",
-        S: "In the south the fire presses on it: other people may control you in the new role.",
+        N: "The job feeds its palace, so it can produce results: good for a career.",
+        NE: "The job sits in its graveyard palace: even a gain can feel stagnant.",
+        E: "The job presses on its palace: a hard road, though the money is there.",
+        SE: "The job is reversed (Fan Yin): you may get something different from what you applied for.",
+        S: "Its palace presses on the job: other people may control you in the new role.",
       };
       // Roles that are stars or deities rather than doors.
       const LEAD = {
@@ -2922,6 +2922,8 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       };
       // Who the deity points to, as the person or kind of help to look for.
       const DWHO = { 符: "a senior person or mentor", 阴: "someone quiet who works behind the scenes", 合: "a partner or a colleague you trust", 地: "someone steady and patient, or family", 天: "someone with reach or influence", 蛇: "an unexpected source", 虎: "a determined, forceful person", 陈: "someone experienced and slow to change", 雀: "someone who knows the details and the paperwork", 玄: "someone who knows what is not being said" };
+      // What kind of help to ask for, from the door of the palace that supports yours.
+      const DHELP = { 开: "an introduction or a word in the right ear", 休: "advice over a relaxed chat", 生: "practical resources: money, tools or contacts", 伤: "backing when you push the issue", 杜: "a quiet, confidential opinion", 景: "feedback on your plan or your documents", 死: "an honest view of what to drop", 惊: "a check for risks you may have missed" };
       const stepFor = (key, p) => {
         const g = P[p] && P[p].gate && P[p].gate[0],
           t = g && (DACT[key] || DACT.work)[g];
@@ -3447,7 +3449,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           rG = relOf(G, A);
         const blockTxt =
           G && A
-            ? `Main block: ${BLOCK[DK[P[G].deity]] || "an obstacle"} (Geng in Palace ${G}, ${DN[PAL[G][1]]}); ${blockSay[rG]}${/void/.test(tg(G)) ? ". It is void, so it is weaker than it looks" : ""}.`
+            ? `Main block: ${BLOCK[DK[P[G].deity]] || "an obstacle"} (Geng in Palace ${G}); ${blockSay[rG]}${/void/.test(tg(G)) ? ". It is void, so it is weaker than it looks" : ""}.`
             : "";
         // Where help comes from: the palace whose element feeds yours (best rated one).
         const feedEl = A && Object.keys(GEN).find((e) => GEN[e] === PE[A]),
@@ -3469,7 +3471,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         if (F && P[F].gate) act.push(`${lead} ${lc(stepFor(key, F))}`);
         else if (O && P[O].gate) act.push(`${lead} ${lc(stepFor(key, O))}`);
         if (help && help !== F && DWHO[DK[P[help].deity]])
-          act.push(`Look for help from ${DWHO[DK[P[help].deity]]} (the palace that supports you is in the ${DN[PAL[help][1]].toLowerCase()}).`);
+          act.push(`Get help from ${DWHO[DK[P[help].deity]]}: ask for ${DHELP[P[help].gate ? P[help].gate[0] : ""] || "their honest view"}.`);
         if (G && P[G].gate && G !== F && G !== help)
           act.push(`Avoid ${AVD[P[G].gate[0]]} for now: that is what the block points to.`);
         const tgs = [A, O, F].map(tg).join("|");
@@ -3826,7 +3828,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-prof">${I.user}My profile and months</button><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 17:00 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-prof">${I.user}My profile and months</button><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 17:06 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
