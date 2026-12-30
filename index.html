@@ -3322,8 +3322,21 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
                 : " Your own palace is sound: the heaviness comes from around you, not from you.";
           const gp = hp("庚");
           if (gp) sumTxt += ` What makes it feel unlucky: ${BLOCK[DK[P[gp].deity]] || "an obstacle"} (Geng in Palace ${gp}).`;
-          if (!NEST) sumTxt += monthNote();
+
         }
+        // Birth-chart month line for the questions that reach past the next few days.
+        const mk = T.low
+          ? "low"
+          : key === "career" && /^(dir|grow)$/.test(GOAL.career || "rec")
+            ? "career"
+            : key === "buy"
+              ? "money"
+              : key === "love" && /^(still|talk)$/.test(GOAL.love || "still")
+                ? "love"
+                : key === "health"
+                  ? "health"
+                  : "";
+        if (mk && !NEST && PROF.b) sumTxt += monthNote(mk);
         if (T.letgo && F) sumTxt += ` What to release: ${BLOCK[DK[P[F].deity]] || "an old habit"} (the deity with the Death door).`;
         if (T.partner && ASEX) {
           const pp = hp(ASEX === "f" ? "庚" : "乙");
@@ -3551,7 +3564,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           .map((k) => k + " = " + monWhen(k))
           .join(
             "; ",
-          )}.\nDay stem ${z.day[0]} sits in Palace ${hp(z.day[0])}. Hour stem ${z.time[0]} sits in Palace ${hp(z.time[0] === "甲" ? i.xunshou.slice(-1) : z.time[0])}. Asker gender: ${ASEX === "f" ? "female" : ASEX === "m" ? "male" : "not set"}.\n`;
+          )}.\nDay stem ${z.day[0]} sits in Palace ${hp(z.day[0])}. Hour stem ${z.time[0]} sits in Palace ${hp(z.time[0] === "甲" ? i.xunshou.slice(-1) : z.time[0])}. Asker gender: ${ASEX === "f" ? "female" : ASEX === "m" ? "male" : "not set"}.${PROF.b && natal() ? ` Asker's birth chart (BaZi) pillars: ${Object.values(natal()).join(" ")} (year month day hour).${monthNote("ask")}` : ""}\n`;
         for (const p of [1, 8, 3, 4, 9, 2, 7, 6]) {
           const o = P[p];
           s += `Palace ${p} ${PAL[p][0]} (${PAL[p][1]}, ${PE[p]}): deity ${o.deity}, star ${o.star}, gate ${o.gate}, heaven stem ${o.tian}, earth stem ${o.di}${o.an ? ", hidden stem " + o.an : ""}${o.tags.length ? "; marks: " + o.tags.join(", ") : ""}\n`;
@@ -3793,7 +3806,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-prof">${I.user}My profile and months</button><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 16:14 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-prof">${I.user}My profile and months</button><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 16:22 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -4287,7 +4300,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         const out = [],
           t = new Date(),
           pil = (dt) => qmc(dt, { lateZiHourMode: "next-day" }).info.siZhu.month;
-        for (let k = 0; k < n; k++) {
+        for (let k = -1; k < n; k++) {
           const mid = new Date(t.getFullYear(), t.getMonth() + k, 15, 12),
             p = pil(mid);
           // The solar month starts with its jieqi, between about the 3rd and the 9th of the calendar month.
@@ -4321,20 +4334,43 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             mark: !rated ? "" : sc >= 1 && !pair(CLASH, br, z.day[1]) ? "Lighter" : sc <= -1 ? "Heavier" : "Mixed",
           });
         }
-        return (MCACHE[key] = out);
+        // Drop months that have already ended, so the first entry is the month you are in.
+        const cur = out.filter((m, i) => !out[i + 1] || out[i + 1].start > t);
+        return (MCACHE[key] = cur.slice(0, n));
       }
       // One line for the Qimen reading about the month you are in now.
-      function monthNote() {
-        const m = months(2);
-        if (!m.length) return "";
-        const now = new Date(),
-          cur = m[0].start <= now ? m[0] : null,
-          next = cur ? m[1] : m[0];
-        if (!cur) return "";
-        const end = next ? next.start.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
-        if (cur.mark === "Heavier" || cur.notes.some((x) => /clashes with your day/.test(x)))
-          return ` Your birth chart: this month (${cur.p}) is a heavier one for you, so expect it to feel this way until about ${end}.`;
-        if (cur.mark === "Lighter") return ` Your birth chart: this month (${cur.p}) is a lighter one for you, so the heaviness is more about this moment than the month.`;
+      // One line for a Qimen reading about the month you are in now, worded for the topic.
+      function monthNote(kind) {
+        const m = months(13);
+        if (m.length < 2) return "";
+        const z = natal(),
+          cur = m[0],
+          fmt = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+          end = fmt(m[1].start),
+          dayClash = pair(CLASH, cur.p[1], z.day[1]),
+          heavy = cur.mark === "Heavier" || dayClash,
+          light = cur.mark === "Lighter",
+          nl = m.slice(1).find((x) => x.mark === "Lighter" || (!x.mark && !pair(CLASH, x.p[1], z.day[1]))),
+          turn = nl ? ` The next lighter month starts ${fmt(nl.start)}.` : ` It turns on ${end}.`,
+          tag = `Your birth chart: this month (${cur.p})`;
+        if (kind === "love" && dayClash)
+          return ` ${tag} clashes with your day branch, the seat of close partners, so some strain may simply be the month passing. It turns on ${end}.`;
+        if (heavy)
+          return {
+            career: ` ${tag} is a heavier one for you: plan the career move now, make it later.${turn}`,
+            money: ` ${tag} is a heavier one for you: hold off on big money decisions if you can.${turn}`,
+            love: ` ${tag} is a heavier one for you, so go gently with close ties.${turn}`,
+            health: ` ${tag} is a heavier one for you: take extra care with rest and check-ups.${turn}`,
+            ask: ` Birth chart: the current month (${cur.p}) is a heavier one for the asker, until ${end}.${nl ? turn : ""}`,
+          }[kind] || ` ${tag} is a heavier one for you, so expect it to feel this way until about ${end}.${nl ? turn : ""}`;
+        if (light)
+          return {
+            career: ` ${tag} is a lighter one for you: a good month to act on your career.`,
+            money: ` ${tag} is a lighter one for you: a good month for big money decisions.`,
+            love: ` ${tag} is a lighter one for you: a good month to talk things through.`,
+            health: ` ${tag} is a lighter one for you: a good month to start a treatment or a new habit.`,
+            ask: ` Birth chart: the current month (${cur.p}) is a lighter one for the asker.`,
+          }[kind] || ` ${tag} is a lighter one for you, so the heaviness is more about this moment than the month.`;
         return "";
       }
       function openProf() {
