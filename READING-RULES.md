@@ -46,7 +46,10 @@ A clear goal gives a clear chart, so each topic asks what you want from it. The 
 | Money | How can I keep this purchase in line with my long-term financial priorities, and where might it conflict with them? | Wu | Life door |
 | Money | How can I protect myself in this purchase, and what risks or hidden downsides should I check first? | Life door | Tortoise or Phoenix (hidden downsides) relation to you |
 | Money | How can I make a decision I will still be happy with in the long run, and what could turn it into a regret? | Life door | Moon (how you will feel) relation to you |
-| Buying | Is it good value? / Can I afford it? / Is the deal fair? / Property | Life door / Wu / Six Harmony / Nine Earth | Wu, Life door, Six Harmony |
+| Buying | How can I make sure this is good value for my money, and what could make it a poor buy? | Life door | Wu, Six Harmony, impulse and waste checks |
+| Buying | How can I afford this without straining my budget, and what could stretch my finances too far? | Wu | Life door, Six Harmony |
+| Buying | How can I get a fair deal on this, and what in the terms or the seller should I watch out for? | Six Harmony | Wu, Life door |
+| Buying | How can I make a sound property decision here, and what could make this property the wrong choice? | Nine Earth | Wu, Life door |
 | Relationships | Are they still in it? / Financial support / Can we fix it? | Six Harmony / Life door / Assistant star and Moon | Partner stem; Tiger or Hook with the partner = danger |
 | Study | The title / Real knowledge | View door / Assistant star | |
 | Travel | The trip / A business trip / Going far | Open door / Life door / Nine Heaven | Horse |

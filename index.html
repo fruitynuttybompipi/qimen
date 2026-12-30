@@ -3592,7 +3592,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:10 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:15 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -3847,10 +3847,10 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           ["regret", "Satisfied or regret?", { buy: 1, side: [["stem", "戊", "your money (Wu)"], ["deity", "阴", "how you will feel (the Moon)"]], getBy: 0, worthBy: [1], x: ["deity", "阴", "How you will feel (the Moon)", XFEEL], focus: ["door", "生", "the value (the Life door)"], noun: "this purchase" }, "How can I make a decision I will still be happy with in the long run, and what could turn it into a regret?"],
         ],
         buy: [
-          ["value", "Is it good value?", {}],
-          ["afford", "Can I afford it?", { focus: ["stem", "戊", "your money (Wu)"], side: [["door", "生", "the value (the Life door)"], ["deity", "合", "the deal (Six Harmony)"]], getBy: undefined, worthBy: [0], noun: "affording this" }],
-          ["deal", "Is the deal fair?", { focus: ["deity", "合", "the deal (Six Harmony)"], side: [["stem", "戊", "your money (Wu)"], ["door", "生", "the value (the Life door)"]], getBy: 0, worthBy: [1], noun: "this deal" }],
-          ["home", "Property", { focus: ["deity", "地", "the property (Nine Earth)"], side: [["stem", "戊", "your money (Wu)"], ["door", "生", "the value (the Life door)"]], getBy: 0, worthBy: [1], noun: "this property" }],
+          ["value", "Is it good value?", {}, "How can I make sure this is good value for my money, and what could make it a poor buy?"],
+          ["afford", "Can I afford it?", { focus: ["stem", "戊", "your money (Wu)"], side: [["door", "生", "the value (the Life door)"], ["deity", "合", "the deal (Six Harmony)"]], getBy: undefined, worthBy: [0], noun: "affording this" }, "How can I afford this without straining my budget, and what could stretch my finances too far?"],
+          ["deal", "Is the deal fair?", { focus: ["deity", "合", "the deal (Six Harmony)"], side: [["stem", "戊", "your money (Wu)"], ["door", "生", "the value (the Life door)"]], getBy: 0, worthBy: [1], noun: "this deal" }, "How can I get a fair deal on this, and what in the terms or the seller should I watch out for?"],
+          ["home", "Property", { focus: ["deity", "地", "the property (Nine Earth)"], side: [["stem", "戊", "your money (Wu)"], ["door", "生", "the value (the Life door)"]], getBy: 0, worthBy: [1], noun: "this property" }, "How can I make a sound property decision here, and what could make this property the wrong choice?"],
         ],
         travel: [
           ["trip", "The trip itself", {}],
