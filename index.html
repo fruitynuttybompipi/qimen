@@ -1846,6 +1846,18 @@
   margin: 0 0 6px;
   padding-left: 18px;
 }
+
+/* reading section icons */
+svg.ri {
+  width: 16px;
+  height: 16px;
+  color: var(--acc);
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+.lb svg.ri {
+  margin-right: -4px;
+}
 </style>
   </head>
   <body>
@@ -2373,6 +2385,18 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       }
       // Renders reading o into out: badge, headline, reasons, steps, timing, caution,
       // limits note, walkthrough button and the collapsed technical reasoning.
+      // Small line icons for the reading's section labels.
+      const RI = {
+        now: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        ahead: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4 2.5 4H5"/>',
+        todo: '<path d="M5 12h13"/><path d="M13 6l6 6-6 6"/>',
+        why: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+        acts: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>',
+        time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+        cal: '<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+      };
+      const rIco = (el, k) => (el.insertAdjacentHTML("afterbegin", `<svg class="ri" viewBox="0 0 24 24" aria-hidden="true">${RI[k]}</svg>`), el);
       function show(out, o) {
         out.textContent = "";
         out.style.whiteSpace = "normal";
@@ -2388,11 +2412,11 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         [["now", "Current situation"], ["ahead", "Potential outcome"], ["todo", "Recommended action"]].forEach(([k, t]) => {
           if (!o[k]) return;
           const d = h("div", "dm");
-          d.append(h("b", "", t), h("div", "sm", o[k]));
+          d.append(rIco(h("b", "", t), k), h("div", "sm", o[k]));
           out.appendChild(d);
         });
         if (o.why && o.why.length) {
-          out.appendChild(h("div", "lb", "Why"));
+          out.appendChild(rIco(h("div", "lb", "Why"), "why"));
           o.why.slice(0, o.max || 3).forEach((w, wi) => {
             const r = h("div", "wy");
             r.style.cssText = "animation-delay:" + (wi * 90 + 250) + "ms";
@@ -2406,21 +2430,21 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           });
         }
         if (o.actions && o.actions.length) {
-          out.appendChild(h("div", "lb", "What to do"));
+          out.appendChild(rIco(h("div", "lb", "What to do"), "acts"));
           const ol = h("ol");
           o.actions.slice(0, 3).forEach((x) => ol.appendChild(h("li", "", x)));
           out.appendChild(ol);
         }
         if (o.timing) {
           const t = h("div", "ln");
-          t.appendChild(h("b", "", "Timing: "));
+          t.appendChild(rIco(h("b", "", "Timing: "), "time"));
           t.appendChild(document.createTextNode(o.timing));
           out.appendChild(t);
         }
         // The standing disclaimer below already covers the wellbeing caution.
         if (o.caution && !/reflective reading|not a diagnosis/i.test(o.caution)) {
           const t = h("div", "ln");
-          t.appendChild(h("b", "", "Watch out: "));
+          t.appendChild(rIco(h("b", "", "Watch out: "), "warn"));
           t.appendChild(document.createTextNode(o.caution));
           out.appendChild(t);
         }
@@ -2449,7 +2473,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           bt.onclick = () => {
             const r = bestTimes(o.key),
               d = h("div", "bt");
-            d.append(h("b", "", "Best times in the next three days"));
+            d.append(rIco(h("b", "", "Best times in the next three days"), "cal"));
             if (r.good.length) {
               const ul = h("ul", "");
               r.good.forEach((t) => ul.append(h("li", "", t)));
@@ -3640,7 +3664,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:23 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:39 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
