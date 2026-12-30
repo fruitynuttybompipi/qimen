@@ -29,7 +29,7 @@ A clear goal gives a clear chart, so each topic asks what you want from it. The 
 | Work | How can I build a stronger working relationship with my boss, and what is getting in the way of it now? | Chief | Rui, Ji, Xin |
 | Work | How can I gain my boss's trust, support and recognition, and what gaps are stopping me from getting them? | Chief | View door (recognition), Rui, Ji, Xin |
 | Work | How can I move my work forward, and what is slowing its progress right now? | Open door | Rui, Ji, Xin |
-| Work | How can I earn my boss's professional respect, and what is shaping how they see me now? | Chief | How the Chief's palace relates to yours |
+| Work | How can I earn my boss's professional respect, and what is shaping how they see me now? | Chief | Verdict from how the Chief's palace treats yours alone |
 | Work | How can I manage my relationship with my boss well, and what risks or blind spots should I watch for? | Chief | Xin (troublemaker) relation to you |
 | Mindfulness | How can I truly move forward, and what part of the past is still holding me in place? | Rest door | Fu Yin = stuck, Fan Yin = going over old ground, horse = moving |
 | Mindfulness | How can I free myself to move on, and what is holding me back mentally or emotionally right now? | Moon | Rest door |
@@ -52,6 +52,8 @@ A clear goal gives a clear chart, so each topic asks what you want from it. The 
 | Health | Modern treatment / Traditional / An operation | Heart star / Yi / Open door | Rui star (illness) |
 
 On the Ask tab you can add an optional line about your situation now; it is sent with the question.
+
+Where a question names a second palace (recognition, opportunity, team, growth, troublemakers), that palace's rating also counts toward "is it worth it?", and for recognition and opportunity its relation to you counts toward "can you get it?".
 
 Each reading is laid out in three parts: **Current situation** (what is happening beneath the surface: you and the people or forces around you), **Potential outcome** (can you get it, is it worth it, and when it opens) and **Recommended action** (the main step from the topic palace, then where help comes from and what to avoid).
 

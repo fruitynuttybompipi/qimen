@@ -1858,6 +1858,41 @@ svg.ri {
 .lb svg.ri {
   margin-right: -4px;
 }
+
+/* folded palace detail and action list */
+.wd {
+  margin: 12px 0 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.wd summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font: 600 14px/1.2 var(--lab);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  list-style: none;
+}
+.wd summary::-webkit-details-marker {
+  display: none;
+}
+.wd summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 18px;
+}
+.wd[open] summary::after {
+  content: "–";
+}
+.ac {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.ac li {
+  margin-bottom: 4px;
+}
 </style>
   </head>
   <body>
@@ -2409,31 +2444,36 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         out.appendChild(h("div", "hd", o.headline));
         if (o.ask) out.appendChild(h("div", "qq", o.ask));
         if (o.summary) out.appendChild(h("div", "sm", o.summary));
+        // Three parts on top; the extra steps sit under Recommended action; the palace detail folds away.
+        const acts = (o.actions || []).slice(0, 3);
         [["now", "Current situation"], ["ahead", "Potential outcome"], ["todo", "Recommended action"]].forEach(([k, t]) => {
-          if (!o[k]) return;
+          if (!o[k] && !(k === "todo" && acts.length)) return;
           const d = h("div", "dm");
-          d.append(rIco(h("b", "", t), k), h("div", "sm", o[k]));
+          d.append(rIco(h("b", "", t), k));
+          if (o[k]) d.append(h("div", "sm", o[k]));
+          if (k === "todo" && acts.length) {
+            const ol = h("ul", "ac");
+            acts.forEach((x) => ol.appendChild(h("li", "", x)));
+            d.append(ol);
+          }
           out.appendChild(d);
         });
         if (o.why && o.why.length) {
-          out.appendChild(rIco(h("div", "lb", "Why"), "why"));
-          o.why.slice(0, o.max || 3).forEach((w, wi) => {
+          const det = h("details", "wd"),
+            sm = h("summary", "", `Why: the palaces behind this (${Math.min(o.why.length, o.max || 3)})`);
+          rIco(sm, "why");
+          det.appendChild(sm);
+          o.why.slice(0, o.max || 3).forEach((w) => {
             const r = h("div", "wy");
-            r.style.cssText = "animation-delay:" + (wi * 90 + 250) + "ms";
             if (w.palace) {
               const pb = h("button", "pb", "P" + w.palace + " ↗");
               pb.onclick = () => flash(w.palace);
               r.appendChild(pb);
             }
             r.appendChild(h("span", "", w.point));
-            out.appendChild(r);
+            det.appendChild(r);
           });
-        }
-        if (o.actions && o.actions.length) {
-          out.appendChild(rIco(h("div", "lb", "What to do"), "acts"));
-          const ol = h("ol");
-          o.actions.slice(0, 3).forEach((x) => ol.appendChild(h("li", "", x)));
-          out.appendChild(ol);
+          out.appendChild(det);
         }
         if (o.timing) {
           const t = h("div", "ln");
@@ -3098,7 +3138,10 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         let worth = (qO + 2 * qF + wx.reduce((n, p) => n + redOf(p), 0)) / (3 + wx.length);
         if (!F) worth = qO;
         // The outcome and the topic's own palace count equally, so each topic gets its own answer.
-        const get = GP
+        // "How does my boss see me" style goals are decided by how that palace treats yours alone.
+        const get = T.relOnly && F
+          ? relScore(rF, qA, qF)
+          : GP
           ? (relScore(rO, qA, qO) + relScore(relOf(GP, A), qA, redOf(GP))) / 2
           : relScore(rO, qA, qO);
         // Buying: signs of an impulse buy or of waste lower the value before the verdict.
@@ -3664,7 +3707,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:39 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 15:47 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -3972,10 +4015,10 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       const GOALS = {
         work: [
           ["boss", "My working relationship with my boss", {}, "How can I build a stronger working relationship with my boss, and what is getting in the way of it now?"],
-          ["trust", "Gaining my boss's trust", { side: [["door", "景", "recognition (the View door)"], ["star", "芮", "office politics (the Rui star)"], ["stem", "己", "a hidden troublemaker (Ji)"], ["stem", "辛", "a troublemaker (Xin)"]], x: ["door", "景", "Recognition (the View door)"] }, "How can I gain my boss's trust, support and recognition, and what gaps are stopping me from getting them?"],
+          ["trust", "Gaining my boss's trust", { side: [["door", "景", "recognition (the View door)"], ["star", "芮", "office politics (the Rui star)"], ["stem", "己", "a hidden troublemaker (Ji)"], ["stem", "辛", "a troublemaker (Xin)"]], x: ["door", "景", "Recognition (the View door)"], getBy: 0, worthBy: [0] }, "How can I gain my boss's trust, support and recognition, and what gaps are stopping me from getting them?"],
           ["prog", "What is slowing my work", { focus: ["door", "开", "your work (the Open door)"], noun: "the progress of your work" }, "How can I move my work forward, and what is slowing its progress right now?"],
-          ["view", "How my boss sees me", { x: ["deity", "符", "Your boss (the Chief)", XBOSS], noun: "how your boss sees you" }, "How can I earn my boss's professional respect, and what is shaping how they see me now?"],
-          ["watch", "What to watch with my boss", { x: ["stem", "辛", "A troublemaker (Xin)"] }, "How can I manage my relationship with my boss well, and what risks or blind spots should I watch for?"],
+          ["view", "How my boss sees me", { x: ["deity", "符", "Your boss (the Chief)", XBOSS], relOnly: 1, noun: "how your boss sees you" }, "How can I earn my boss's professional respect, and what is shaping how they see me now?"],
+          ["watch", "What to watch with my boss", { x: ["stem", "辛", "A troublemaker (Xin)"], worthBy: [0, 1, 2] }, "How can I manage my relationship with my boss well, and what risks or blind spots should I watch for?"],
         ],
         mind: [
           ["fwd", "Moving on or stuck?", { stuck: 1 }, "How can I truly move forward, and what part of the past is still holding me in place?"],
@@ -3987,9 +4030,9 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         career: [
           ["rec", "Is my contribution valued?", { focus: ["door", "景", "recognition (the View door)"], open: 0, noun: "recognition for your work" }, "How can I get my professional contribution recognised and valued, and what is keeping it from being seen?"],
           ["dir", "Am I heading the right way?", {}, "How can I make sure my career is heading in the direction I want, and what could pull me off course?"],
-          ["opp", "Opportunities and obstacles", { side: [["deity", "符", "your boss (the Chief)"], ["door", "生", "opportunity (the Life door)"]] }, "How can I make the most of the opportunities in my career development, and what obstacles stand in the way?"],
-          ["team", "My team environment", { focus: ["pal", 6, "your current workplace (the North-west)"], side: [["deity", "合", "your team (Six Harmony)"]], open: 0, noun: "your team environment" }, "How can I work well within my current team, and what in the team environment should I be aware of?"],
-          ["grow", "Does my workplace help me grow?", { focus: ["pal", 6, "your current workplace (the North-west)"], side: [["door", "开", "your growth (the Open door)"]], open: 0, noun: "your long-term growth here" }, "How can I grow my career long term in my current workplace, and what in this environment could hold that growth back?"],
+          ["opp", "Opportunities and obstacles", { side: [["deity", "符", "your boss (the Chief)"], ["door", "生", "opportunity (the Life door)"]], getBy: 1, worthBy: [1] }, "How can I make the most of the opportunities in my career development, and what obstacles stand in the way?"],
+          ["team", "My team environment", { focus: ["pal", 6, "your current workplace (the North-west)"], side: [["deity", "合", "your team (Six Harmony)"]], worthBy: [0], open: 0, noun: "your team environment" }, "How can I work well within my current team, and what in the team environment should I be aware of?"],
+          ["grow", "Does my workplace help me grow?", { focus: ["pal", 6, "your current workplace (the North-west)"], side: [["door", "开", "your growth (the Open door)"]], worthBy: [0], open: 0, noun: "your long-term growth here" }, "How can I grow my career long term in my current workplace, and what in this environment could hold that growth back?"],
         ],
         buy: [
           ["time", "Buy now or wait?", { buy: 1, side: [["stem", "戊", "your money (Wu)"], ["deity", "合", "the deal (Six Harmony)"]], getBy: 0, worthBy: [1], focus: ["door", "生", "the value (the Life door)"], noun: "this purchase" }, "How can I time this purchase well, and what would make waiting the better choice?"],
