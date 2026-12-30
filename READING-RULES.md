@@ -18,6 +18,28 @@ These are the plain rules the Read tab follows. Please check them against your n
 | Relationships | Six Harmony | The partner: Geng for a woman asker, Yi for a man asker |
 | Travel | Open door, the journey | The horse palace |
 | Health | Heart star, the treatment | Rui star = the illness |
+| Study | View door, the title | Assistant star = the knowledge |
+
+## 1b. Pick a goal
+
+A clear goal gives a clear chart, so some topics ask what you want from them. The goal changes the topic palace.
+
+| Topic | Goal | Topic palace |
+|---|---|---|
+| Work | Get on with my boss | Chief |
+| Work | A pay rise | Life door |
+| Work | Respect and recognition | View door |
+| Career | Better role or workplace | Open door |
+| Career | More pay | Life door, with Wu |
+| Career | Leave to start a business | Life door, with Wu and the Open door (your job now) |
+| Money | Profit | Life door |
+| Money | Use spare capital | Wu, with the Life door |
+| Money | A specific location | The palace in the direction you pick |
+| Relationships | Are they still in it? | Six Harmony. Six Harmony with the partner = still in it; the Tiger with the partner = danger or pulling away |
+| Relationships | Financial support | Life door |
+| Relationships | Can we fix it? | Assistant star and Moon. Both void = a communication gap that talking or counselling can fix |
+| Study | The title and recognition | View door. The Hero star and Snake with it = a title with little respect |
+| Study | Real knowledge | Assistant star. Void = you will not learn much |
 
 ## 2. Rating a palace
 
@@ -50,7 +72,7 @@ This is the average rating of the outcome palace, the topic palace (which counts
 | No | Yes | Mixed, leaning good |
 | No | No | Avoid |
 
-A Fu Yin chart, where the plates have not moved, always reads Not yet.
+A Fu Yin chart, where the plates have not moved, reads "Frozen for now". Nothing gets worse or better for the moment, so it is a time to prepare, decide or talk. It is not a bad sign.
 
 ## 6. The block, the help and the timing
 
@@ -71,7 +93,9 @@ A Fu Yin chart, where the plates have not moved, always reads Not yet.
 - Decide the question before you cast.
 - Trust the first chart.
 - Do not ask the same question again.
+- On the Ask tab, a broad yes/no question with no goal ("Should I leave my job?") gets one prompt to add the goal first.
 
 ## Not covered yet
 
+- Family approval and the partner's ambition: the course says these can be checked but does not name the palace.
 - The 28-constellation crisis level is not read, because the chart library has no constellations.

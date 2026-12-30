@@ -1727,6 +1727,20 @@
   min-height: 40px;
   font-size: 14px;
 }
+
+/* goal buttons */
+.tq-c button.on {
+  background: var(--ink);
+  color: var(--card);
+}
+#goals:not(:empty) {
+  margin: -4px 0 12px;
+}
+.g-dir {
+  margin-top: 8px;
+  min-height: 44px;
+  font-size: 16px;
+}
 </style>
   </head>
   <body>
@@ -1801,6 +1815,7 @@
           Pick a topic for a reading from this chart. Readings come from fixed rules, not AI.
         </div>
         <div class="topics" id="topics"></div>
+        <div id="goals"></div>
         <div id="out" class="rd"></div>
         <div class="cp">
           <textarea
@@ -2518,6 +2533,14 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           noun: "this health matter",
           area: "treatment and recovery",
         },
+        study: {
+          label: "Study",
+          focus: ["door", "景", "the title (the View door)"],
+          side: [["star", "辅", "the knowledge (the Assistant star)"]],
+          study: 1,
+          noun: "this course",
+          area: "the qualification and what you learn",
+        },
       };
       const skey = (o) => (o.star === "禽芮" ? "禽芮" : o.star.slice(-1));
       // Rates palace p from its door, star and deity, reduced by compel and adjusted for
@@ -2889,15 +2912,16 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       // Rule-based reading for a topic. Returns {verdict, label, headline, summary, why, actions,
       // timing, caution, reasoning, lean}.
       function read(key) {
-        const T = TOP[key],
+        const GD = (GOALS[key] || []).find((g) => g[0] === GOAL[key]),
+          T = Object.assign({}, TOP[key], GD && GD[2]),
           i = chart.info,
           z = i.siZhu,
           hs = z.time[0],
           ds = ASKY ? yearStem(ASKY) : z.day[0];
         const O = hp(hs === "甲" ? i.xunshou.slice(-1) : hs),
           A = hp(ds === "甲" ? { 子: "戊", 戌: "己", 申: "庚", 午: "辛", 辰: "壬", 寅: "癸" }[z.day[1]] : ds),
-          F = findP(T.focus[0], T.focus[1]),
-          FN = T.focus[2];
+          F = T.loc ? LOCP : findP(T.focus[0], T.focus[1]),
+          FN = T.loc ? `the location (${DN[PAL[LOCP][1]].toLowerCase()})` : T.focus[2];
         const side = (T.side || []).slice();
         if (T.partner && ASEX)
           side.push(
@@ -2962,12 +2986,12 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         else v = "Unfavorable";
         const label = {
           Favorable: "Good",
-          Wait: "Not yet",
+          Wait: FYC ? "Frozen for now" : "Not yet",
           Unfavorable: "Avoid",
           Mixed: lean === "good" ? "Mixed, leaning good" : "Mixed, leaning poor",
         }[v];
         const head = FYC
-          ? "This is a Fu Yin chart, so it cannot be read."
+          ? "Frozen for now: nothing moves either way, so it will not get worse or better. Use the pause to prepare, decide or talk."
           : {
               Favorable: `Yes: ${T.noun} is within reach and looks worth having.`,
               Wait: `Good, but not ready yet: ${voidF ? FN : "the outcome"} is empty for now.`,
@@ -3023,6 +3047,27 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           if (O) sumTxt += ` The outcome points ${DN[PAL[O][1]].toLowerCase()}.`;
           if (hz) sumTxt += ` Movement (the horse) sits in Palace ${hz}: once plans start they can move fast.`;
           if (F && DK[P[F].deity] === "天") sumTxt += " Nine Heaven with the journey favours going far.";
+        }
+        if (GD && GOAL[key]) sumTxt = `Goal: ${GD[1].toLowerCase().replace(/\?$/, "")}. ` + sumTxt;
+        if (T.partner && ASEX) {
+          const pp = hp(ASEX === "f" ? "庚" : "乙");
+          if (pp && DK[P[pp].deity] === "合") sumTxt += " Six Harmony sits with your partner: they are still in it.";
+          else if (pp && DK[P[pp].deity] === "虎") sumTxt += " The Tiger sits with your partner: a sign of danger, or of them pulling away.";
+        }
+        if (T.talk) {
+          const ap = findP("star", "辅"),
+            mp = findP("deity", "阴");
+          if (/void/.test(tg(ap)) && /void/.test(tg(mp)))
+            sumTxt += " The Assistant star and the Moon are both void: a communication gap. It can be fixed if you both agree to talk it through, or to see a counsellor.";
+          else if (/void/.test(tg(ap)) || /void/.test(tg(mp)))
+            sumTxt += " One side of understanding is void: expect some trouble saying what you mean.";
+        }
+        if (T.study) {
+          const vp = findP("door", "景"),
+            ap = findP("star", "辅");
+          if (vp && skey(P[vp]) === "英" && DK[P[vp].deity] === "蛇")
+            sumTxt += " The Hero star and the Snake sit with the View door: the title may count on paper but carry little respect.";
+          if (/void/.test(tg(ap))) sumTxt += " The Assistant star is void: you will not learn much from it.";
         }
         if (T.partner && !ASEX)
           sumTxt += " Set the asker's gender in Settings to read the partner as well.";
@@ -3173,6 +3218,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         void out.offsetWidth;
         out.className = "rd msg a";
         out.textContent = "";
+        goalRow(k, $("goals"), doRead);
         show(out, read(k));
       }
       // Plain-text description of the chart (for 'copy to Claude').
@@ -3398,6 +3444,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         ["love", "Relationships", "How can I get what I want in my relationship, and what is getting in the way?"],
         ["travel", "Travel", "How can I make this trip go the way I want, and what could get in the way?"],
         ["health", "Health", "How can I best support my health matter, and what is holding back recovery?"],
+        ["study", "Study", "What will this course really give me, and what is blocking me from getting it?"],
       ];
       // Plain-English meaning of a palace: verdict, door/star/deity meanings, marks, elements.
       function explain(p) {
@@ -3445,7 +3492,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 16:04 29/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 13:22 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -3642,6 +3689,66 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             saveLog();
             openLog();
           };
+      }
+      // ── Goals: the same topic is read from a different palace depending on what you want from it ──
+      // Each goal: [id, button label, overrides merged onto TOP[key]]. The first goal is the topic's default.
+      const GOALS = {
+        work: [
+          ["boss", "Get on with my boss", {}],
+          ["pay", "A pay rise", { focus: ["door", "生", "your pay (the Life door)"], noun: "a pay rise" }],
+          ["respect", "Respect and recognition", { focus: ["door", "景", "recognition (the View door)"], noun: "recognition at work" }],
+        ],
+        career: [
+          ["env", "Better role or workplace", {}],
+          ["pay", "More pay", { focus: ["door", "生", "the pay (the Life door)"], side: [["stem", "戊", "your money (Wu)"]], open: 0, noun: "a better-paid move" }],
+          ["biz", "Leave to start a business", { focus: ["door", "生", "the money behind it (the Life door)"], side: [["stem", "戊", "your capital (Wu)"], ["door", "开", "your job now (the Open door)"]], open: 0, noun: "leaving to start a business" }],
+        ],
+        money: [
+          ["profit", "Profit", {}],
+          ["capital", "Use spare capital", { focus: ["stem", "戊", "your capital (Wu)"], side: [["door", "生", "the return (the Life door)"]], worthBy: [0], noun: "how to use your capital" }],
+          ["loc", "A specific location", { loc: 1, side: [["door", "生", "the profit (the Life door)"]], noun: "this location" }],
+        ],
+        love: [
+          ["still", "Are they still in it?", {}],
+          ["support", "Financial support", { focus: ["door", "生", "their financial support (the Life door)"], noun: "financial support in this relationship" }],
+          ["talk", "Can we fix it?", { focus: ["star", "辅", "understanding (the Assistant star)"], side: [["deity", "阴", "feelings and expression (the Moon)"]], talk: 1, noun: "fixing this relationship" }],
+        ],
+        study: [
+          ["rec", "The title and recognition", {}],
+          ["know", "Real knowledge", { focus: ["star", "辅", "the knowledge (the Assistant star)"], side: [["door", "景", "the title (the View door)"]], noun: "what you will learn" }],
+        ],
+      };
+      let GOAL = {},
+        LOCP = 1;
+      // Draws the goal buttons for topic k into host; run(k) redoes the reading.
+      function goalRow(k, host, run) {
+        host.innerHTML = "";
+        const g = GOALS[k];
+        if (!g) return;
+        const on = GOAL[k] || g[0][0];
+        host.innerHTML = '<div class="tq-l">What do you want from it?</div>';
+        const w = h("div", "tq-c gl");
+        g.forEach(([id, l]) => {
+          const b = h("button", id === on ? "on" : "", l);
+          b.onclick = () => {
+            GOAL[k] = id;
+            run(k);
+          };
+          w.appendChild(b);
+        });
+        host.appendChild(w);
+        if (on === "loc") {
+          const s = h("select", "g-dir");
+          s.setAttribute("aria-label", "Direction of the location");
+          s.innerHTML = [1, 8, 3, 4, 9, 2, 7, 6]
+            .map((p) => `<option value="${p}"${p === LOCP ? " selected" : ""}>${DN[PAL[p][1]]}</option>`)
+            .join("");
+          s.onchange = () => {
+            LOCP = +s.value;
+            run(k);
+          };
+          host.appendChild(s);
+        }
       }
       // Builds the topic buttons above the board.
       function buildTopq() {
@@ -4021,6 +4128,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           love: `<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>`,
           travel: `<svg viewBox="0 0 24 24"><path d="M21 3L3 10l7 3 3 7 8-17z"/></svg>`,
           health: `<svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>`,
+          study: `<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>`,
           buy: `<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
         },
         COMPI = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>`;
