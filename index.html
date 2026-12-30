@@ -2909,6 +2909,24 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           陈: ["Watch", "delays"],
           雀: ["Watch", "gossip; keep your paperwork in order"],
         };
+      // What the door means as a step, worded for each topic (door = the kind of action).
+      const DACT = {
+        work: { 开: "Ask your boss directly for what you need: a meeting, a decision or a clear go-ahead", 休: "Build the relationship informally: a coffee, a lunch or a relaxed chat, not a formal request", 生: "Bring your boss one concrete piece of value: a result, a saving or a solved problem", 伤: "Raise the problem head-on and offer a fix, rather than letting it fester", 杜: "Keep your plans to yourself for now and work quietly; do not escalate", 景: "Put your work in front of your boss in writing: a short update, report or presentation", 死: "Drop one task, habit or argument that is not helping you", 惊: "Check your facts and prepare for pushback before you speak up" },
+        mind: { 开: "Open up to one person you trust about how you feel", 休: "Rest properly: sleep, a slow day, time away from screens", 生: "Start one small healthy habit today and keep it going", 伤: "Move your body: a walk or a workout to release the tension", 杜: "Give yourself quiet time alone and protect your space from extra demands", 景: "Write it down: journal what you feel, or put it into something creative", 死: "Let one worry or old story go, and stop replaying it", 惊: "Name what is making you anxious and check whether it is real" },
+        buy: { 开: "Ask the seller openly for the full terms, the best price and what is included", 休: "Take your time: sleep on it and talk it over with someone you trust", 生: "Focus on value: choose the option that will last and get used", 伤: "Negotiate firmly and check for defects before you pay", 杜: "Hold off and keep your plans private; do not commit yet", 景: "Read every document and compare prices before you sign or pay", 死: "Be ready to walk away if it does not feel right", 惊: "Check for hidden costs and get every promise in writing" },
+        career: { 开: "Apply, ask or put yourself forward for the role you want", 休: "Use your network: reconnect with past colleagues and contacts", 生: "Build one concrete skill or project that raises your value", 伤: "Tackle the obstacle directly: raise it, fix it or compete for it", 杜: "Keep your plans private and prepare quietly", 景: "Make your work visible: update your CV or profile and show your results", 死: "Close a chapter that is not going anywhere", 惊: "Check the offer and the people carefully before you commit" },
+        love: { 开: "Say clearly what you want from the relationship", 休: "Spend relaxed time together, without pressure or big talks", 生: "Do something that builds a shared future: a plan or a goal together", 伤: "Have the honest conversation about what hurts, calmly", 杜: "Give each other space for now; do not force the issue", 景: "Show your feelings openly: a message, a gesture or a date", 死: "Let go of an old grudge or pattern that keeps coming back", 惊: "Check what you have heard before reacting; ask, do not assume" },
+        travel: { 开: "Book early and keep to the main route", 休: "Plan a relaxed trip with rest built in", 生: "Combine the trip with work or something that pays off", 伤: "Expect a tiring trip and take care on the road", 杜: "Keep plans flexible; something may block the way", 景: "Check documents, bookings and the route twice", 死: "Keep the trip short and simple", 惊: "Have a backup plan for delays and changes" },
+        health: { 开: "See a doctor or specialist and ask for a clear plan", 休: "Rest and let your body recover; do not rush back", 生: "Build a steady recovery routine: food, sleep and movement", 伤: "Treat it actively; a procedure or physical therapy may help", 杜: "Get a second opinion before you decide", 景: "Get tests or scans and go through the results carefully", 死: "Stop one habit that is harming your health", 惊: "Watch for new symptoms and do not ignore warning signs" },
+        study: { 开: "Apply or speak to the course provider", 休: "Pace yourself with calm, regular study sessions", 生: "Choose the course that builds a skill you will use", 伤: "Push through the hard part with extra effort", 杜: "Study quietly on your own before you commit", 景: "Focus on the exam and the certificate itself", 死: "Drop a course that is not giving you value", 惊: "Check the course's real reputation before you pay" },
+      };
+      // Who the deity points to, as the person or kind of help to look for.
+      const DWHO = { 符: "a senior person or mentor", 阴: "someone quiet who works behind the scenes", 合: "a partner or a colleague you trust", 地: "someone steady and patient, or family", 天: "someone with reach or influence", 蛇: "an unexpected source", 虎: "a determined, forceful person", 陈: "someone experienced and slow to change", 雀: "someone who knows the details and the paperwork", 玄: "someone who knows what is not being said" };
+      const stepFor = (key, p) => {
+        const g = P[p] && P[p].gate && P[p].gate[0],
+          t = g && (DACT[key] || DACT.work)[g];
+        return t ? `${t}.` : "";
+      };
       // One concrete step from a palace: door = action, star = how, deity = who, palace = where.
       const stepAt = (p) => {
         const w = WHO[DK[P[p].deity]];
@@ -3438,20 +3456,22 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .sort((a, b) => redOf(b) - redOf(a))[0];
         const lead = (
           T.soft
-            ? { Favorable: "Keep going:", Mixed: "One small step:", Wait: "Go gently:", Unfavorable: "Go gently:" }
+            ? { Favorable: "Keep going.", Mixed: "Take one small step.", Wait: "Go gently.", Unfavorable: "Go gently." }
             : {
-                Favorable: "Go ahead now:",
-                Mixed: lean === "good" ? "Do whatever it takes:" : "Move in small steps:",
-                Wait: "Prepare, but do not commit yet:",
-                Unfavorable: "Not now for the main move. Meanwhile,",
+                Favorable: "Act now.",
+                Mixed: lean === "good" ? "Worth the effort; go step by step." : "Keep it small and low-risk.",
+                Wait: "Get ready now and act once it opens (see Timing).",
+                Unfavorable: "Not the time for the main move. What helps meanwhile:",
               }
         )[v];
         const act = [];
-        if (F && P[F].gate) act.push(`${lead} ${stepAt(F)}`);
-        else if (O && P[O].gate) act.push(`${lead} ${stepAt(O)}`);
-        if (help && help !== F) act.push(`Help comes from the ${DN[PAL[help][1]].toLowerCase()} (Palace ${help}), the palace that feeds yours: ${stepAt(help)}`);
+        const lc = (t) => (/[,:]$/.test(lead) && !T.soft ? t[0].toLowerCase() + t.slice(1) : t);
+        if (F && P[F].gate) act.push(`${lead} ${lc(stepFor(key, F))}`);
+        else if (O && P[O].gate) act.push(`${lead} ${lc(stepFor(key, O))}`);
+        if (help && help !== F && DWHO[DK[P[help].deity]])
+          act.push(`Look for help from ${DWHO[DK[P[help].deity]]} (the palace that supports you is in the ${DN[PAL[help][1]].toLowerCase()}).`);
         if (G && P[G].gate && G !== F && G !== help)
-          act.push(`Around Palace ${G} (${DN[PAL[G][1]]}), avoid ${AVD[P[G].gate[0]]}: that is where the block sits.`);
+          act.push(`Avoid ${AVD[P[G].gate[0]]} for now: that is what the block points to.`);
         const tgs = [A, O, F].map(tg).join("|");
         const timing = NEST ? "" : timingText(key, v, tgs);
         let caution = blockTxt;
@@ -3475,7 +3495,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           `\nCan get ${get.toFixed(1)}, worth ${worth.toFixed(1)}. Method: you (day stem), outcome (hour stem), focus palace; ratings count supportive minus difficult characters; element relations to your palace decide if you can get it.` +
           (G ? `\nBlock: Geng in P${G} with ${P[G].deity}, ${rG} you.` : "") +
           (help ? `\nHelp: P${help} (${feedEl} feeds your ${PE[A]}).` : "");
-        let todoTxt = act[0] || lead.replace(/[:,]$/, ".");
+        let todoTxt = act[0] || lead.replace(/[:,]$/, ".").replace(/ What helps meanwhile\.$/, "");
         if (T.low) {
           if (!NEST) {
             const vf = voidFill(),
@@ -3489,11 +3509,11 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
                   ? ` When it eases: a slightly better stretch comes ${nw.mixed}; a clear lift is not in the next day.`
                   : " When it eases: no clear lift shows in the next day; cast again tomorrow at a set time.";
           }
-          const hd = help && P[help].gate ? stepAt(help) : F && P[F].gate ? stepAt(F) : "",
+          const hd = help && P[help].gate ? stepFor("mind", help) : F && P[F].gate ? stepFor("mind", F) : "",
             gd = G && P[G].gate && AVD[P[G].gate[0]];
           todoTxt =
             (hd ? `Do: ${hd}` : "Do: rest and keep your plans small for now.") +
-            (gd ? ` Avoid: ${gd}, especially around Palace ${G} (${DN[PAL[G][1]]}), where the block sits. Don't start big new things until it eases.` : " Don't start big new things until it eases.");
+            (gd ? ` Avoid ${gd} for now, and don't start big new things until it eases.` : " Don't start big new things until it eases.");
         }
         if (FYC) {
           sumTxt = "Every heaven stem is back on its own earth stem: the situation is frozen for now.";
@@ -3806,7 +3826,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-prof">${I.user}My profile and months</button><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 16:22 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-prof">${I.user}My profile and months</button><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 17:00 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
