@@ -2500,15 +2500,15 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       // Escapes reading text, then bolds chart terms: doors, stars, deities, stems and marks.
       const TERM = new RegExp(
         [
-          "the (?:Open|Rest|Life|Harm|Obstruct|View|Death|Fear) door",
-          "the (?:Peng|Ren|Chong|Assistant|Hero|Ying|Rui|Qin-Rui|Pillar|Heart|Grain|Grass|Ambassador|Destructor) star",
-          "(?:the )?(?:Chief|Moon|Snake|Tiger|Tortoise|Phoenix|Hook)\\b",
+          "(?:the )?(?:Open|Rest|Life|Harm|Obstruct|View|Death|Fear|Scenery|Wound|Delusion|Shock) [Dd]oors?",
+          "(?:the )?(?:Peng|Ren|Chong|Assistant|Hero|Ying|Rui|Qin-Rui|Pillar|Heart|Grain|Grass|Ambassador|Destructor) [Ss]tars?",
+          "(?:the )?(?:Chief|Moon|Snake|Tiger|Tortoise|Phoenix|Hook|Serpent|Emptiness)\\b",
           "Six Harmony|Nine Earth|Nine Heaven|Fu Yin|Fan Yin|the horse",
           "\\b(?:Jia|Yi|Bing|Ding|Wu|Ji|Geng|Xin|Ren|Gui)\\b(?= \\(|\\)| in Palace| sits| is)",
         ].join("|"),
         "g",
       );
-      const rich = (t) => escH(t).replace(TERM, (m) => `<b class="tm">${m}</b>`);
+      const rich = (t) => escH(t).replace(TERM, (m) => `<b class="tm">${m}</b>`).replace(/[开休生伤杜景死惊]门|值符|六合|九地|九天|太阴|腾蛇|白虎|玄武|勾陈|朱雀/g, (m) => `<b class="tm">${m}</b>`);
       const rh = (tag, cls, t) => {
         const e = h(tag, cls);
         e.innerHTML = rich(t);
@@ -3028,7 +3028,8 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         for (let k = 0; k < 12 && !wh; k++) {
           const d = winAt(k),
             b = BRZ[((d.getHours() + 1) >> 1) % 12];
-          if (kong.includes(b)) wh = (k ? "" : "this window, ") + winLab(d);
+          // Only waking hours (7 AM to 11 PM) are offered as times.
+          if (kong.includes(b) && d.getHours() >= 7 && d.getHours() < 23) wh = (k ? "" : "this window, ") + winLab(d);
         }
         for (let k = 0; k < 12 && !dy; k++) {
           const d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + k, 12, 0),
@@ -3072,7 +3073,10 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
               : "This delay",
           out = [];
         let w = { good: "", mixed: "" };
-        if (v === "Favorable") out.push(`${step} now, in this two-hour slot; it is a good one.`);
+        // Only waking hours count as "now": a good slot between 11 PM and 7 AM points to the next waking one.
+        const hh0 = castDate().getHours(),
+          awake = hh0 >= 7 && hh0 < 23;
+        if (v === "Favorable" && awake) out.push(`${step} now, in this two-hour slot; it is a good one.`);
         else {
           w = nextWin(key);
           const slot = w.good || w.mixed;
@@ -3092,7 +3096,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             out.push(
               `${hard} ${T.buy ? "should come from" : "should start to ease from"} ${f.wh}, when the empty palace fills.`,
             );
-        } else if (v !== "Favorable" && w.good)
+        } else if ((v !== "Favorable" || !awake) && w.good)
           out.push(
             `${hard} ${T.buy ? "should come from" : "should start to ease from"} ${w.good}.`,
           );
@@ -3860,7 +3864,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-prof">${I.user}My profile and months</button><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 17:14 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-prof">${I.user}My profile and months</button><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 17:54 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
