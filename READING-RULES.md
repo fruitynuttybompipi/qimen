@@ -40,6 +40,19 @@ A clear goal gives a clear chart, so some topics ask what you want from them. Th
 | Relationships | Can we fix it? | Assistant star and Moon. Both void = a communication gap that talking or counselling can fix |
 | Study | The title and recognition | View door. The Hero star and Snake with it = a title with little respect |
 | Study | Real knowledge | Assistant star. Void = you will not learn much |
+| Mindfulness | Feel calmer | Rest door |
+| Mindfulness | Sort out my feelings | Moon |
+| Mindfulness | Find my direction | Chief |
+| Buying | Is it good value? | Life door |
+| Buying | Can I afford it? | Wu |
+| Buying | Is the deal fair? | Six Harmony |
+| Buying | Property | Nine Earth |
+| Travel | The trip itself | Open door |
+| Travel | A business trip | Life door |
+| Travel | Going far or overseas | Nine Heaven |
+| Health | Modern treatment | Heart star |
+| Health | Traditional treatment | Yi |
+| Health | An operation | Open door |
 
 ## 2. Rating a palace
 
