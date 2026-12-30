@@ -1728,6 +1728,22 @@
   font-size: 14px;
 }
 
+/* three-part reading */
+.dm {
+  margin: 10px 0 0;
+}
+.dm b {
+  display: block;
+  font: 600 13px/1.2 var(--lab);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.qq {
+  font-style: italic;
+  color: var(--mut);
+  margin-bottom: 6px;
+}
 /* goal buttons */
 .tq-c.gl {
   flex-wrap: wrap;
@@ -2281,7 +2297,14 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         b.classList.add(v === "Favorable" || v === "Mixed" ? "stamp" : "settle");
         out.appendChild(b);
         out.appendChild(h("div", "hd", o.headline));
+        if (o.ask) out.appendChild(h("div", "qq", o.ask));
         if (o.summary) out.appendChild(h("div", "sm", o.summary));
+        [["now", "Current situation"], ["ahead", "Potential outcome"], ["todo", "Recommended action"]].forEach(([k, t]) => {
+          if (!o[k]) return;
+          const d = h("div", "dm");
+          d.append(h("b", "", t), h("div", "sm", o[k]));
+          out.appendChild(d);
+        });
         if (o.why && o.why.length) {
           out.appendChild(h("div", "lb", "Why"));
           o.why.slice(0, o.max || 3).forEach((w, wi) => {
@@ -2328,7 +2351,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         if (o.verdict) {
           const sv = h("button", "btn g wide", "Save to my log");
           sv.onclick = () => {
-            logReading(o, o.q || (o.key && (TQ.find((x) => x[0] === o.key) || [])[2]));
+            logReading(o, o.q || o.ask || (o.key && (TQ.find((x) => x[0] === o.key) || [])[2]));
             sv.textContent = "Saved. Tick the result later in Settings > My reading log";
             sv.disabled = true;
           };
@@ -2817,11 +2840,12 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         R.label = S.label;
         R.headline = S.headline;
         R.actions = [S.actions[0]].concat(R.actions.slice(0, 2));
-        R.summary =
+        R.now =
           "This reads your own palace" +
           (k ? " (Palace " + k[0] + ")" : "") +
           " together with the Rest door (calm and recovery) and the Moon (your inner world). " +
-          R.summary.replace("Can you get it?", "Will calm come easily?").replace("Is it worth it?", "Is support there?");
+          R.now;
+        R.ahead = R.ahead.replace("Can you get it?", "Will calm come easily?").replace("Is it worth it?", "Is support there?");
         // R.caution keeps the main block; the standing footer covers the not-a-diagnosis note.
         return R;
       }
@@ -2871,7 +2895,9 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
         return t && t[0].toUpperCase() + t.slice(1);
       };
       const findP = (kind, v) =>
-        kind === "stem"
+        kind === "pal"
+          ? v
+          : kind === "stem"
           ? hp(v)
           : kind === "tag"
             ? [1, 2, 3, 4, 6, 7, 8, 9].find((p) => P[p].tags.join("|").includes(v)) || 0
@@ -2924,8 +2950,8 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           ds = ASKY ? yearStem(ASKY) : z.day[0];
         const O = hp(hs === "甲" ? i.xunshou.slice(-1) : hs),
           A = hp(ds === "甲" ? { 子: "戊", 戌: "己", 申: "庚", 午: "辛", 辰: "壬", 寅: "癸" }[z.day[1]] : ds),
-          F = T.loc ? LOCP : findP(T.focus[0], T.focus[1]),
-          FN = T.loc ? `the location (${DN[PAL[LOCP][1]].toLowerCase()})` : T.focus[2];
+          F = findP(T.focus[0], T.focus[1]),
+          FN = T.focus[2];
         const side = (T.side || []).slice();
         if (T.partner && ASEX)
           side.push(
@@ -3006,12 +3032,12 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
                   : `Within reach, but ${T.noun} may not be worth much as it stands.`,
             }[v];
         // Summary: the two course questions, then the topic's own details.
-        let sumTxt =
+        let aheadTxt =
           `Can you get it? ${get >= 0.5 ? "Yes, the palaces support it" : get > -1 ? "Only with effort" : "Unlikely as things stand"}. ` +
-          `Is it worth it? The outcome ${worthWord(qO)}${F ? ` and ${FN} ${worthWord(qF)}` : ""}. ` +
-          `You are ${capWord(qA)}.`;
+          `Is it worth it? The outcome ${worthWord(qO)}${F ? ` and ${FN} ${worthWord(qF)}` : ""}.`;
+        let sumTxt = `You are ${capWord(qA)}.`;
         if (voidF || voidO)
-          sumTxt += ` ${voidF ? FN[0].toUpperCase() + FN.slice(1) : "The outcome"} is void: not available yet. Timing below says when it is likely to open.`;
+          aheadTxt += ` ${voidF ? FN[0].toUpperCase() + FN.slice(1) : "The outcome"} is void: not available yet. Timing below says when it is likely to open.`;
         if (/void/.test(tg(A)))
           sumTxt += " Your own palace is void: part of you may already have moved on.";
         if (T.open && F) sumTxt += " " + OPENPOS[PAL[F][1]];
@@ -3023,7 +3049,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           if (key === "work" && cu) sumTxt += ` Your current workplace feels ${cu}.`;
         }
         const boss = findP("deity", "符");
-        if ((key === "work" || T.open) && boss && A) {
+        if ((key === "work" || T.open) && boss && A && !(T.x && T.x[1] === "符")) {
           const rb = relOf(boss, A);
           sumTxt +=
             rb === "with" || rb === "same" || rb === "feeds"
@@ -3052,11 +3078,26 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           if (hz) sumTxt += ` Movement (the horse) sits in Palace ${hz}: once plans start they can move fast.`;
           if (F && DK[P[F].deity] === "天") sumTxt += " Nine Heaven with the journey favours going far.";
         }
-        if (GD && GOAL[key]) sumTxt = `Goal: ${GD[1].toLowerCase().replace(/\?$/, "")}. ` + sumTxt;
+        if (T.x) {
+          const xp = T.x[1].split("|").map((v) => findP(T.x[0], v)).find(Boolean),
+            xr = relOf(xp, A);
+          if (xp && xr) sumTxt += ` ${T.x[2]} ${(T.x[3] || XSAY)[xr]}${/void/.test(tg(xp)) ? ", but it is void, so it is not a real factor yet" : ""}.`;
+        }
+        if (T.stuck) {
+          const tt = tg(A) + "|" + tg(findP("deity", "阴"));
+          sumTxt += /Fu Yin/.test(tt)
+            ? " Fu Yin sits with you or the Moon: part of you is still standing in the same place."
+            : /Fan Yin/.test(tt)
+              ? " Fan Yin sits with you or the Moon: you keep going back over old ground."
+              : /horse/.test(tt)
+                ? " The horse sits with you or the Moon: you are moving on."
+                : " Nothing in your palace or the Moon's holds you in place: you are moving, if slowly.";
+        }
+        if (T.letgo && F) sumTxt += ` What to release: ${BLOCK[DK[P[F].deity]] || "an old habit"} (the deity with the Death door).`;
         if (T.partner && ASEX) {
           const pp = hp(ASEX === "f" ? "庚" : "乙");
           if (pp && DK[P[pp].deity] === "合") sumTxt += " Six Harmony sits with your partner: they are still in it.";
-          else if (pp && DK[P[pp].deity] === "虎") sumTxt += " The Tiger sits with your partner: a sign of danger, or of them pulling away.";
+          else if (pp && /^(虎|陈)$/.test(DK[P[pp].deity])) sumTxt += ` The ${DK[P[pp].deity] === "虎" ? "Tiger" : "Hook"} sits with your partner: a sign of danger, or of them pulling away.`;
         }
         if (T.talk) {
           const ap = findP("star", "辅"),
@@ -3081,8 +3122,8 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           const ip = F && P[F];
           // One sign alone is common, so impulse and waste need two signs (or a void or Tortoise palace).
           const u = (a) => [...new Set(a)].slice(0, 2).join(" and ");
-          sumTxt +=
-            "\n\nShould you buy? " +
+          aheadTxt +=
+            " Should you buy? " +
             {
               Favorable: "Yes, it looks like good value.",
               Mixed: lean === "good" ? "Probably, if you can afford the effort." : "Maybe, but only if it is something you planned for.",
@@ -3190,18 +3231,25 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           `\nCan get ${get.toFixed(1)}, worth ${worth.toFixed(1)}. Method: you (day stem), outcome (hour stem), focus palace; ratings count supportive minus difficult characters; element relations to your palace decide if you can get it.` +
           (G ? `\nBlock: Geng in P${G} with ${P[G].deity}, ${rG} you.` : "") +
           (help ? `\nHelp: P${help} (${feedEl} feeds your ${PE[A]}).` : "");
-        if (FYC)
-          sumTxt =
-            "Every heaven stem is back on its own earth stem, so nothing moves in this hour. Wait for the next hour and cast again. The notes below are only for study.";
+        let todoTxt = act[0] || lead.replace(/[:,]$/, ".");
+        if (FYC) {
+          sumTxt = "Every heaven stem is back on its own earth stem: the situation is frozen for now.";
+          aheadTxt = "Nothing moves either way for the moment, so it will not get worse or better.";
+          todoTxt = "Use the pause to prepare, decide or talk. Do not force a move this hour.";
+        }
         const R = {
           verdict: v,
           label,
           lean,
           headline: head,
-          summary: sumTxt,
+          summary: "",
+          now: sumTxt,
+          ahead: aheadTxt,
+          todo: todoTxt,
+          ask: GD && GD[3],
           why,
           max: 4,
-          actions: act.slice(0, 3),
+          actions: act.slice(1, 3),
           timing,
           caution,
           reasoning,
@@ -3496,7 +3544,7 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
             .map((y) => `<option value="${y}"${y === ASKY ? " selected" : ""}>${y}</option>`)
             .join(
               "",
-            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 13:59 30/12/2026</p>`,
+            )}</select></div><p class="hint">If you cast for another person, choose Someone and pick their birth year. Their year stem then stands for them in the readings, in place of your day stem.</p><div class="lbl">${I.user}The asker is</div><div class="seg" id="s-sex">${[["", "Not set"], ["f", "Female"], ["m", "Male"]].map(([k, t]) => `<button data-x="${k}" class="${ASEX === k ? "on" : ""}">${t}</button>`).join("")}</div><p class="hint">Used for Relationships: the partner is read from Geng for a woman and from Yi for a man.</p><button class="btn g wide" id="s-log">${I.list}My reading log</button><button class="btn g wide" id="s-guide">${I.book}How to read this</button><button class="btn g wide" id="s-gl">${I.list}Glossary</button><button class="btn g wide" id="s-rh">${I.reset}Reset learning hints</button><p class="ver">Last updated 14:19 30/12/2026</p>`,
         );
         document.querySelectorAll("#set-b [data-m]").forEach(
           (b) =>
@@ -3696,11 +3744,59 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
       }
       // ── Goals: the same topic is read from a different palace depending on what you want from it ──
       // Each goal: [id, button label, overrides merged onto TOP[key]]. The first goal is the topic's default.
+      // Goal-specific wording for how a palace relates to yours.
+      const XRISK = {
+          with: "sit in your own blind spot: check your own assumptions",
+          same: "look like something you already know, so they are easy to miss",
+          feeds: "work in your favour more than against you",
+          presses: "press on your palace: a real hidden risk",
+          drains: "would drain your money and energy over time",
+          control: "are under your control: manageable if you check the details",
+        },
+        XBOSS = {
+          with: "sits with you: they see you as close and on their side",
+          same: "shares your element: they see you as one of their own",
+          feeds: "feeds your palace: they value you and want to support you",
+          presses: "presses on your palace: they are critical of you and expect more",
+          drains: "draws from your palace: you give them more than they notice",
+          control: "is controlled by your palace: they see you as capable, perhaps as a rival",
+        },
+        XFEEL = {
+          with: "sits with you: you are likely to feel at ease with it",
+          same: "matches your own nature: you are likely to stay content",
+          feeds: "feeds your palace: you are likely to feel satisfied",
+          presses: "presses on your palace: it could weigh on you later, a risk of regret",
+          drains: "draws from your palace: it may cost you more peace of mind than expected",
+          control: "is controlled by your palace: you can live with it either way",
+        };
       const GOALS = {
+        work: [
+          ["boss", "My working relationship with my boss", {}, "How can I improve my working relationship with my boss?"],
+          ["trust", "Gaining my boss's trust", { side: [["door", "景", "recognition (the View door)"], ["star", "芮", "office politics (the Rui star)"], ["stem", "己", "a hidden troublemaker (Ji)"], ["stem", "辛", "a troublemaker (Xin)"]], x: ["door", "景", "Recognition (the View door)"] }, "What can I do to gain my boss's trust, support and recognition?"],
+          ["prog", "What is slowing my work", { focus: ["door", "开", "your work (the Open door)"], noun: "the progress of your work" }, "What is currently affecting the progress of my work, and how can I move things forward?"],
+          ["view", "How my boss sees me", { x: ["deity", "符", "Your boss (the Chief)", XBOSS], noun: "how your boss sees you" }, "How does my boss perceive me professionally?"],
+          ["watch", "What to watch with my boss", { x: ["stem", "辛", "A troublemaker (Xin)"] }, "What should I pay attention to when managing my relationship with my boss?"],
+        ],
         mind: [
-          ["calm", "Feel calmer", {}],
-          ["feel", "Sort out my feelings", { focus: ["deity", "阴", "your feelings (the Moon)"], side: [["door", "休", "rest (the Rest door)"]], noun: "your feelings" }],
-          ["way", "Find my direction", { focus: ["deity", "符", "guidance (the Chief)"], side: [["door", "休", "rest (the Rest door)"]], noun: "your direction" }],
+          ["fwd", "Moving on or stuck?", { stuck: 1 }, "Am I genuinely moving forward, or am I still emotionally stuck in the past?"],
+          ["hold", "What holds me back", { focus: ["deity", "阴", "your feelings (the Moon)"], side: [["door", "休", "rest (the Rest door)"]], noun: "what holds you back" }, "What is currently holding me back mentally or emotionally?"],
+          ["peace", "Regaining inner peace", {}, "How can I regain inner peace, emotional stability and clarity?"],
+          ["letgo", "What to let go of", { focus: ["door", "死", "what to release (the Death door)"], side: [["door", "休", "rest (the Rest door)"]], letgo: 1, noun: "letting go" }, "What should I let go of in order to move forward?"],
+          ["well", "My overall well-being", { focus: ["star", "心", "healing (the Heart star)"], side: [["door", "休", "rest (the Rest door)"], ["deity", "阴", "your inner world (the Moon)"]], noun: "your well-being" }, "What should I focus on to improve my overall mental and emotional well-being?"],
+        ],
+        career: [
+          ["rec", "Is my contribution valued?", { focus: ["door", "景", "recognition (the View door)"], open: 0, noun: "recognition for your work" }, "Is my current professional contribution being recognised and valued?"],
+          ["dir", "Am I heading the right way?", {}, "Am I heading in the right direction in my career?"],
+          ["opp", "Opportunities and obstacles", { side: [["deity", "符", "your boss (the Chief)"], ["door", "生", "opportunity (the Life door)"]] }, "What opportunities or obstacles should I pay attention to in my career development?"],
+          ["team", "My team environment", { focus: ["pal", 6, "your current workplace (the North-west)"], side: [["deity", "合", "your team (Six Harmony)"]], open: 0, noun: "your team environment" }, "How is my current team environment, and what should I be aware of?"],
+          ["grow", "Does my workplace help me grow?", { focus: ["pal", 6, "your current workplace (the North-west)"], side: [["door", "开", "your growth (the Open door)"]], open: 0, noun: "your long-term growth here" }, "Is my current working environment supportive of my long-term career growth?"],
+        ],
+        money: [
+          ["time", "Buy now or wait?", { buy: 1, side: [["stem", "戊", "your money (Wu)"], ["deity", "合", "the deal (Six Harmony)"]], getBy: 0, worthBy: [1], focus: ["door", "生", "the value (the Life door)"], noun: "this purchase" }, "Is this a good time to make the purchase, or would waiting be more favourable?"],
+          ["invest", "A good long-term investment?", { buy: 1, side: [["stem", "戊", "your money (Wu)"], ["deity", "地", "lasting value (Nine Earth)"]], getBy: 0, worthBy: [1], focus: ["door", "生", "the value (the Life door)"], noun: "this investment" }, "Is this purchase a worthwhile long-term investment?"],
+          ["fit", "Fits my financial priorities?", { focus: ["stem", "戊", "your finances (Wu)"], side: [["door", "生", "the value (the Life door)"]], worthBy: [0], noun: "this purchase" }, "Does this purchase align with my long-term financial priorities?"],
+          ["risk", "Hidden risks", { side: [["stem", "戊", "your money (Wu)"], ["deity", "玄", "hidden downsides (the Tortoise)"], ["deity", "雀", "hidden downsides (the Phoenix)"]], x: ["deity", "玄|雀", "Hidden downsides (the Tortoise or Phoenix)", XRISK], focus: ["door", "生", "the value (the Life door)"], noun: "this purchase" }, "What potential risks or hidden downsides should I consider?"],
+          ["regret", "Satisfied or regret?", { buy: 1, side: [["stem", "戊", "your money (Wu)"], ["deity", "阴", "how you will feel (the Moon)"]], getBy: 0, worthBy: [1], x: ["deity", "阴", "How you will feel (the Moon)", XFEEL], focus: ["door", "生", "the value (the Life door)"], noun: "this purchase" }, "Am I likely to feel satisfied with this decision in the long run, or could it become a source of regret?"],
         ],
         buy: [
           ["value", "Is it good value?", {}],
@@ -3718,21 +3814,6 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           ["trad", "Traditional treatment", { focus: ["stem", "乙", "traditional treatment (Yi)"], noun: "traditional treatment" }],
           ["op", "An operation", { focus: ["door", "开", "the operation (the Open door)"], noun: "this operation" }],
         ],
-        work: [
-          ["boss", "Get on with my boss", {}],
-          ["pay", "A pay rise", { focus: ["door", "生", "your pay (the Life door)"], noun: "a pay rise" }],
-          ["respect", "Respect and recognition", { focus: ["door", "景", "recognition (the View door)"], noun: "recognition at work" }],
-        ],
-        career: [
-          ["env", "Better role or workplace", {}],
-          ["pay", "More pay", { focus: ["door", "生", "the pay (the Life door)"], side: [["stem", "戊", "your money (Wu)"]], open: 0, noun: "a better-paid move" }],
-          ["biz", "Leave to start a business", { focus: ["door", "生", "the money behind it (the Life door)"], side: [["stem", "戊", "your capital (Wu)"], ["door", "开", "your job now (the Open door)"]], open: 0, noun: "leaving to start a business" }],
-        ],
-        money: [
-          ["profit", "Profit", {}],
-          ["capital", "Use spare capital", { focus: ["stem", "戊", "your capital (Wu)"], side: [["door", "生", "the return (the Life door)"]], worthBy: [0], noun: "how to use your capital" }],
-          ["loc", "A specific location", { loc: 1, side: [["door", "生", "the profit (the Life door)"]], noun: "this location" }],
-        ],
         love: [
           ["still", "Are they still in it?", {}],
           ["support", "Financial support", { focus: ["door", "生", "their financial support (the Life door)"], noun: "financial support in this relationship" }],
@@ -3743,8 +3824,15 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           ["know", "Real knowledge", { focus: ["star", "辅", "the knowledge (the Assistant star)"], side: [["door", "景", "the title (the View door)"]], noun: "what you will learn" }],
         ],
       };
-      let GOAL = {},
-        LOCP = 1;
+      const XSAY = {
+        with: "sits with you: it is close and on your side",
+        same: "shares your element: it sees you as one of its own",
+        feeds: "feeds your palace: it supports and values you",
+        presses: "presses on your palace: it is critical of you or demands more",
+        drains: "draws from your palace: you give more than it notices",
+        control: "is controlled by your palace: you hold the upper hand, though it may see you as a rival",
+      };
+      let GOAL = {};
       // Draws the goal buttons for topic k into host; run(k) redoes the reading.
       function goalRow(k, host, run) {
         host.innerHTML = "";
@@ -3762,18 +3850,6 @@ ${l[2]}`:l[2]},I1=N.map(k=>({diPan:i1[k]??""})),R1=s1.map(k=>{let S=G(u.jiuXing,
           w.appendChild(b);
         });
         host.appendChild(w);
-        if (on === "loc") {
-          const s = h("select", "g-dir");
-          s.setAttribute("aria-label", "Direction of the location");
-          s.innerHTML = [1, 8, 3, 4, 9, 2, 7, 6]
-            .map((p) => `<option value="${p}"${p === LOCP ? " selected" : ""}>${DN[PAL[p][1]]}</option>`)
-            .join("");
-          s.onchange = () => {
-            LOCP = +s.value;
-            run(k);
-          };
-          host.appendChild(s);
-        }
       }
       // Builds the topic buttons above the board.
       function buildTopq() {

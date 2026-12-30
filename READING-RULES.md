@@ -22,37 +22,37 @@ These are the plain rules the Read tab follows. Please check them against your n
 
 ## 1b. Pick a goal
 
-A clear goal gives a clear chart, so some topics ask what you want from them. The goal changes the topic palace.
+A clear goal gives a clear chart, so each topic asks what you want from it. The goal changes the topic palace and adds one line on how that palace treats you.
 
-| Topic | Goal | Topic palace |
-|---|---|---|
-| Work | Get on with my boss | Chief |
-| Work | A pay rise | Life door |
-| Work | Respect and recognition | View door |
-| Career | Better role or workplace | Open door |
-| Career | More pay | Life door, with Wu |
-| Career | Leave to start a business | Life door, with Wu and the Open door (your job now) |
-| Money | Profit | Life door |
-| Money | Use spare capital | Wu, with the Life door |
-| Money | A specific location | The palace in the direction you pick |
-| Relationships | Are they still in it? | Six Harmony. Six Harmony with the partner = still in it; the Tiger with the partner = danger or pulling away |
-| Relationships | Financial support | Life door |
-| Relationships | Can we fix it? | Assistant star and Moon. Both void = a communication gap that talking or counselling can fix |
-| Study | The title and recognition | View door. The Hero star and Snake with it = a title with little respect |
-| Study | Real knowledge | Assistant star. Void = you will not learn much |
-| Mindfulness | Feel calmer | Rest door |
-| Mindfulness | Sort out my feelings | Moon |
-| Mindfulness | Find my direction | Chief |
-| Buying | Is it good value? | Life door |
-| Buying | Can I afford it? | Wu |
-| Buying | Is the deal fair? | Six Harmony |
-| Buying | Property | Nine Earth |
-| Travel | The trip itself | Open door |
-| Travel | A business trip | Life door |
-| Travel | Going far or overseas | Nine Heaven |
-| Health | Modern treatment | Heart star |
-| Health | Traditional treatment | Yi |
-| Health | An operation | Open door |
+| Topic | Question | Topic palace | Also checks |
+|---|---|---|---|
+| Work | How can I improve my working relationship with my boss? | Chief | Rui, Ji, Xin |
+| Work | What can I do to gain my boss's trust, support and recognition? | Chief | View door (recognition), Rui, Ji, Xin |
+| Work | What is affecting the progress of my work, and how can I move it forward? | Open door | Rui, Ji, Xin |
+| Work | How does my boss perceive me professionally? | Chief | How the Chief's palace relates to yours |
+| Work | What should I pay attention to with my boss? | Chief | Xin (troublemaker) relation to you |
+| Mindfulness | Am I moving forward, or still stuck in the past? | Rest door | Fu Yin = stuck, Fan Yin = going over old ground, horse = moving |
+| Mindfulness | What is holding me back mentally or emotionally? | Moon | Rest door |
+| Mindfulness | How can I regain inner peace and clarity? | Rest door | Moon |
+| Mindfulness | What should I let go of? | Death door | The deity with it names what to release |
+| Mindfulness | What should I focus on for my well-being? | Heart star | Rest door, Moon |
+| Career | Is my contribution recognised and valued? | View door | Chief |
+| Career | Am I heading in the right direction? | Open door | Chief, where the Open door points |
+| Career | What opportunities or obstacles should I watch? | Open door | Chief, Life door (opportunity) |
+| Career | How is my team environment? | North-west palace (current workplace) | Six Harmony (team) |
+| Career | Does my workplace support long-term growth? | North-west palace | Open door (growth) |
+| Money | Buy now, or wait? | Life door | Wu, Six Harmony, impulse and waste checks |
+| Money | Is this a worthwhile long-term investment? | Life door | Wu, Nine Earth (lasting value) |
+| Money | Does it fit my long-term financial priorities? | Wu | Life door |
+| Money | What hidden risks should I consider? | Life door | Tortoise or Phoenix (hidden downsides) relation to you |
+| Money | Will I be satisfied, or regret it? | Life door | Moon (how you will feel) relation to you |
+| Buying | Is it good value? / Can I afford it? / Is the deal fair? / Property | Life door / Wu / Six Harmony / Nine Earth | Wu, Life door, Six Harmony |
+| Relationships | Are they still in it? / Financial support / Can we fix it? | Six Harmony / Life door / Assistant star and Moon | Partner stem; Tiger or Hook with the partner = danger |
+| Study | The title / Real knowledge | View door / Assistant star | |
+| Travel | The trip / A business trip / Going far | Open door / Life door / Nine Heaven | Horse |
+| Health | Modern treatment / Traditional / An operation | Heart star / Yi / Open door | Rui star (illness) |
+
+Each reading is laid out in three parts: **Current situation** (what is happening beneath the surface: you and the people or forces around you), **Potential outcome** (can you get it, is it worth it, and when it opens) and **Recommended action** (the main step from the topic palace, then where help comes from and what to avoid).
 
 ## 2. Rating a palace
 
